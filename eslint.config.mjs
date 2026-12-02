@@ -3,6 +3,7 @@ import tseslint from 'typescript-eslint';
 
 const typeScriptFiles = [
   'src/**/*.ts',
+  'scripts/source-inspector/**/*.jsx',
   'packages/editor/src/**/*.ts',
   'packages/editor/src/**/*.tsx',
   'packages/artifacts/src/**/*.ts',
@@ -17,6 +18,7 @@ const typeScriptFiles = [
 ];
 
 export default tseslint.config(
+  { files: ['scripts/source-inspector/**/*.jsx'], languageOptions: { globals: { document: 'readonly', location: 'readonly', fetch: 'readonly' } } },
   { ignores: ['dist/**', 'packages/editor/dist/**', 'packages/artifacts/dist/**', 'packages/durable/dist/**', 'coverage/**', 'fixtures/next-consumer/.next/**', 'fixtures/next-consumer/node_modules/**'] },
   {
     ...js.configs.recommended,

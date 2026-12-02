@@ -1,0 +1,361 @@
+:root {
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  color: #213042;
+  background: #f4f5f7;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+a {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #d3dbe4;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: inherit;
+}
+button:hover {
+  background: #edf4fb;
+}
+button[aria-pressed='true'],
+.chosen {
+  border-color: #2766a5 !important;
+  background: #e4effa !important;
+  color: #174b7d !important;
+}
+a {
+  color: #205f9e;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0 0 12px;
+}
+h1 {
+  font-size: 27px;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+h4 {
+  font-size: 14px;
+}
+small,
+.muted {
+  color: #5d6b7b;
+  font-size: 12px;
+}
+.page-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid #dbe1e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+}
+.page-header h1 {
+  margin: 3px 0 0;
+}
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e5f2ea;
+  color: #245f3f;
+  font-size: 12px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.flows {
+  padding: 24px 16px;
+  background: #eef1f5;
+}
+.flows button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 0 0 9px;
+}
+.flows p,
+.function-list p {
+  margin: 22px 0;
+  color: #637184;
+  font-size: 12px;
+}
+main {
+  min-width: 0;
+  padding: 24px;
+}
+.flow-header p {
+  color: #637184;
+}
+.diagram-scroll {
+  overflow: auto;
+  background: white;
+  border: 1px solid #dbe1e8;
+  border-radius: 8px;
+  height: 210px;
+  padding: 8px;
+}
+.diagram-scroll svg {
+  height: 190px;
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  display: block;
+}
+.diagram-scroll rect {
+  fill: #fff;
+  stroke: #b6c5d4;
+  stroke-width: 1.5;
+}
+.diagram-scroll rect.selected {
+  fill: #e5f0fc;
+  stroke: #2868a6;
+  stroke-width: 2.5;
+}
+.diagram-scroll text {
+  fill: #233d57;
+  font-size: 14px;
+  pointer-events: none;
+}
+.diagram-scroll .port-label {
+  font-size: 11px;
+  fill: #5d6b7b;
+}
+.connection {
+  fill: none;
+  stroke: #8399af;
+  stroke-width: 1.6;
+}
+marker path {
+  fill: #8399af;
+}
+g[role='button'] {
+  cursor: pointer;
+}
+.checkpoints,
+.tabs,
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.checkpoints {
+  margin: 12px 0 22px;
+}
+.checkpoints button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.inspection {
+  background: white;
+  border: 1px solid #dbe1e8;
+  border-radius: 10px;
+  padding: 22px;
+}
+.node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.inspection > p {
+  color: #596a7c;
+  max-width: 1050px;
+}
+.tabs {
+  border-bottom: 1px solid #dbe1e8;
+  padding-bottom: 14px;
+  margin: 18px 0;
+}
+.implementation {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 24px;
+}
+.function-list {
+  border-right: 1px solid #e2e6ec;
+  padding-right: 16px;
+}
+.function-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+.declaration {
+  min-width: 0;
+}
+.declaration header {
+  margin-bottom: 20px;
+}
+.declaration header small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+pre {
+  padding: 13px;
+  background: #f4f6f9;
+  border: 1px solid #e0e5ec;
+  border-radius: 6px;
+  overflow: auto;
+  max-height: 520px;
+  font:
+    12px/1.65 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+pre.source-code {
+  background: #172535;
+  color: #dfeaf7;
+  border: 0;
+  max-height: 620px;
+}
+.declaration section {
+  margin: 18px 0;
+}
+.chips button {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+summary small {
+  font-weight: 400;
+  margin-left: 6px;
+}
+.call {
+  padding: 10px;
+  border: 1px solid #e0e5ec;
+  border-radius: 6px;
+}
+.call summary span {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.contracts {
+  max-width: 1000px;
+}
+.contracts section {
+  margin: 20px 0;
+  border-bottom: 1px solid #e4e8ee;
+  padding-bottom: 18px;
+}
+.notice {
+  background: #fff7e6;
+  border: 1px solid #e9dcb6 !important;
+  padding: 16px;
+  border-radius: 6px;
+}
+footer {
+  color: #69788a;
+  font-size: 11px;
+  margin: 20px 0;
+}
+@media (max-width: 850px) {
+  .workspace {
+    display: block;
+  }
+  .flows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .flows h2,
+  .flows p {
+    display: none;
+  }
+  .flows button {
+    width: auto;
+    font-size: 12px;
+  }
+  .flows a {
+    width: 100%;
+  }
+  .implementation {
+    grid-template-columns: 1fr;
+  }
+  .function-list {
+    border: 0;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .function-list h3,
+  .function-list p {
+    width: 100%;
+  }
+  .function-list button {
+    width: auto;
+  }
+  .page-header {
+    padding: 16px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .badge {
+    max-width: 150px;
+  }
+  .inspection {
+    padding: 14px;
+  }
+  main {
+    padding: 14px;
+  }
+}
+
+.zoom {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.zoom select {
+  padding: 5px;
+  border: 1px solid #d3dbe4;
+  border-radius: 5px;
+  background: white;
+}
+.diagram-area .diagram-scroll svg {
+  height: calc(190px * var(--zoom));
+}
+.diagram-area.fit .diagram-scroll svg {
+  height: auto;
+  width: 100%;
+  min-width: 0;
+}
+.binding {
+  padding: 10px;
+  background: #edf4fb;
+  border-radius: 6px;
+  font-size: 12px;
+}
