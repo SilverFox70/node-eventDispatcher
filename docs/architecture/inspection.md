@@ -55,3 +55,18 @@ S18 adds a read-only SVG/text inspector to the packaged Next fixture. [The Next 
 [LV2](../cursor_plans/fbp-slices/18-graphical-inspector-plan.md#lv2--execution-design-checkpoint-2026-10-31) records producer/transport ownership. Updates are automatic, connection interruptions are visible and reconnect resynchronizes. No packet history, inferred relationships, editing or distributed durable observability is added.
 
 S18A adds a separate optional [execution trace](execution-inspection.md) and richer graphical cards. Scope.snapshot remains payload/history free; hosts explicitly transport trace data alongside it when enabled.
+
+## Opt-in source-backed definition viewer
+
+The checkout's [source-inspector tooling](../../scripts/source-inspector/README.md)
+can display explicitly exported function bodies, parameter and call expressions,
+guards, SQL and host-supplied business schemas alongside the existing diagram.
+A host supplies its checkpoint-to-implementation mapping and file source hashes.
+The included neutral greeting example uses actual typed ports and a named
+handler. Application-specific mappings and validators stay with that host.
+
+This source document is independent of InspectionScope and live diagnostic
+records. It does not scan a running process, infer dependency dispatch or
+capture concrete argument values. Actual graph port schemas are preserved,
+including unrestricted JSON. Source export is explicit and local; the public
+runtime snapshot continues to exclude function source.
