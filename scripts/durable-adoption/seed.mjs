@@ -1,24 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { packet } from 'event-driven-design';
 import { openPostgresStore } from 'event-driven-design-durable/postgres';
 import { joinProfile } from './fixtures/join-profile.mjs';
 import { stepProfile } from './fixtures/step-profile.mjs';
 import { stageApproval } from './approval/host.mjs';
 
-const migrations = new globalThis.URL('./node_modules/event-driven-design-durable/migrations/', import.meta.url);
-
-export async function seedLegacy(observer, database) {
-  await observer.query('CREATE SCHEMA nodeflow_durable');
-  await observer.query(`CREATE TABLE nodeflow_durable.schema_version (
-    singleton boolean PRIMARY KEY CHECK (singleton), version integer NOT NULL CHECK (version>0))`);
-  for (const file of (await readdir(migrations)).filter(file => /^00[1-9]-/.test(file)).sort()) {
-    await observer.query(await readFile(new globalThis.URL(file, migrations), 'utf8'));
-  }
-  await observer.query('INSERT INTO nodeflow_durable.schema_version VALUES (true,9)');
-  await observer.query(await readFile(new globalThis.URL('./approval/schema.sql', import.meta.url), 'utf8'));
+export async function seedCurrent(observer, database) {
   const store = openPostgresStore(database);
   try {
+    await store.migrate();
+    await observer.query(await readFile(new globalThis.URL('./approval/schema.sql', import.meta.url), 'utf8'));
     const approval = await stageApproval(store, 'packed-approval');
     const uncertain = await seedUncertain(store);
     await seedCompletion(store);

@@ -31,7 +31,7 @@ export async function invokeExternalOperation(pool: Pool, scope: StepScope, clai
         AND NOT EXISTS (SELECT 1 FROM nodeflow_durable.external_operations earlier
           WHERE earlier.workspace_id=o.workspace_id AND earlier.provider=o.provider
             AND earlier.resource_key=o.resource_key AND earlier.resource_revision < o.resource_revision
-            AND earlier.state <> 'succeeded')
+            AND earlier.state NOT IN ('succeeded','abandoned','mismatch'))
         AND EXISTS (SELECT 1 FROM nodeflow_durable.steps s WHERE s.step_id=$2
           AND s.lease_expires_at > clock_timestamp())
     `, [operationId, claim.stepId, claim.epoch, claim.workerId, fingerprint]);

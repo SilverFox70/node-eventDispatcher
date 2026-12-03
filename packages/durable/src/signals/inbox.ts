@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import type { SubmissionQuery } from '../postgres/stage.js';
 
 export async function expireGeneration(client: PoolClient, runId: string, generation: string) {
   await client.query(`UPDATE nodeflow_durable.signal_inbox SET state='expired',payload=NULL
@@ -16,8 +17,8 @@ export async function expireSignals(client: PoolClient, runId: string) {
   return rowCount!;
 }
 
-export async function closeWaits(client: PoolClient, runId: string) {
-  await client.query("UPDATE nodeflow_durable.waits SET state='closed',revision=2 WHERE run_id=$1 AND state='waiting'", [runId]);
-  await client.query(`UPDATE nodeflow_durable.signal_inbox SET state='closed',payload=NULL
-    WHERE run_id=$1 AND state='pending'`, [runId]);
+export async function closeWaits(query: SubmissionQuery, runId: string) {
+  await query("UPDATE nodeflow_durable.waits SET state='closed',revision=2 WHERE run_id=$1::uuid AND state='waiting'", [runId]);
+  await query(`UPDATE nodeflow_durable.signal_inbox SET state='closed',payload=NULL
+    WHERE run_id=$1::uuid AND state='pending'`, [runId]);
 }

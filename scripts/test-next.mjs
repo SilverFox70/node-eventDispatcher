@@ -51,11 +51,17 @@ try {
   assert(!artifact.files.some(file => file.path.startsWith('packages/editor')));
   writeFileSync(join(evidence, 'artifact.json'), JSON.stringify({ core: artifact, editor: editorArtifact, artifacts: draftArtifact, durable: durableArtifact }, null, 2));
   const lockPath = join(app, 'package-lock.json'), lock = JSON.parse(readFileSync(lockPath, 'utf8'));
-  assert.equal(lock.packages['node_modules/event-driven-design'].version, artifact.version);
-  lock.packages['node_modules/event-driven-design'].integrity = artifact.integrity;
-  lock.packages['node_modules/event-driven-design-editor'].integrity = editorArtifact.integrity;
-  lock.packages['node_modules/event-driven-design-artifacts'].integrity = draftArtifact.integrity;
-  lock.packages['node_modules/event-driven-design-durable'].integrity = durableArtifact.integrity;
+  const manifestPath = join(app, 'package.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  for (const packed of [artifact, editorArtifact, draftArtifact, durableArtifact]) {
+    const location = 'file:vendor/' + packed.filename;
+    manifest.dependencies[packed.name] = location;
+    lock.packages[''].dependencies[packed.name] = location;
+    Object.assign(lock.packages['node_modules/' + packed.name], {
+      version: packed.version, resolved: location, integrity: packed.integrity,
+    });
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
   const install = await npmCommand(['ci', '--no-audit', '--no-fund'], { cwd: app, log: join(evidence, 'install.log') });
   assert.equal(install.code, 0, install.output);

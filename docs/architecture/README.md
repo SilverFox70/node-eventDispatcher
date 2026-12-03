@@ -13,6 +13,10 @@ The numbered roadmap is merged through S51. Core provides a typed JSON/DAG graph
 
 See [system boundaries](system-boundaries.md), the [decision register](decision-register.md), the [extension merge index](../cursor_plans/fbp-extensions/INDEX.md) and the [roadmap beyond S51](roadmap.md).
 
+## Local consolidation candidate
+
+The unmerged `feature/schema12-next-candidate` worktree combines the completed schema-12 consolidation (durable `1.0.0-next.1` / schema 012) and Next fixture 16.4.6 repair. It retains caller-owned PostgreSQL staging, safe prepared abandonment and attributable mismatch settlement. See the [combined execution journal](../cursor_plans/nodedispatcher-schema12-next-candidate-execution.md) for current verification and the preserved separate receipts. Master's merged roadmap remains through S51; this local candidate is not merged or published. Durability remains optional, and customer migration/backward API support is not required for this unreleased product.
+
 ## Authority and maintenance
 
 User instruction defines scope; accepted decisions and the approved feature contract settle behavior. Proposed plans are reviewable design, not implementation approval. For execution order SP1 supersedes old broad T task groupings. The [identity contract](../cursor_plans/fbp-identity-contract.md) distinguishes packet, job, run and correlation identities.

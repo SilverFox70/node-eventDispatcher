@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { packet } from 'event-driven-design';
 import { startStepWorker } from '../dist/index.js';
-import { openPostgresStore } from '../dist/postgres/index.js';
+import { abandonPreparedRunInTransaction, openPostgresStore } from '../dist/postgres/index.js';
 import { waitProfile } from './fixtures/wait-profile.mjs';
 
 const adminUrl = process.env.FBP_POSTGRES_TEST_URL;
@@ -214,4 +214,21 @@ test('signal consumption persists a continuation while its downstream edge is fu
   });
   await complete(run);
   assert.equal((await store.readRoutedOutputs(run.scope)).length, 2);
+});
+
+
+test('prepared abandonment closes populated waits and pending signals', async () => {
+  const waiting = await stage('abandon-wait'), early = await stage('abandon-signal');
+  await store.registerWait(waiting.scope, profile, await claim(waiting));
+  assert.equal((await submit(early)).state, 'pending');
+  for (const run of [waiting, early]) {
+    assert.equal(await store.withDurableTransaction(run.scope.workspaceId,
+      tx => abandonPreparedRunInTransaction(tx.query, run.scope)), 'abandoned');
+    assert.equal((await store.getRunTiming(run.scope)).status, 'cancelled');
+    assert.deepEqual(await store.readRoutedOutputs(run.scope), []);
+  }
+  const { rows: [wait] } = await observer.query('SELECT state,revision FROM nodeflow_durable.waits WHERE run_id=$1', [waiting.scope.runId]);
+  assert.deepEqual(wait, { state: 'closed', revision: 2 });
+  assert.equal((await inbox(early))[0].state, 'closed');
+  assert.equal((await inbox(early))[0].payload, null);
 });

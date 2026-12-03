@@ -15,7 +15,7 @@ export type ExternalOperationRequest = Readonly<{
 }>;
 export type ExternalOperation = Readonly<{
   operationId: string;
-  state: 'prepared' | 'invocation-intent' | 'uncertain' | 'succeeded';
+  state: 'prepared' | 'abandoned' | 'invocation-intent' | 'uncertain' | 'succeeded' | 'mismatch';
 }>;
 
 export function readOperation(input: ExternalOperationRequest) {

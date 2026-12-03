@@ -5,6 +5,7 @@ const { installedPackage } = require('../../../test/package-fixture.cjs');
 
 const { fixture, root, run, dispose } = installedPackage({ additionalPackages: ['packages/durable'] });
 try {
+  assert.equal(require(join(fixture, 'node_modules/event-driven-design-durable/package.json')).version, '1.0.0-next.1');
   const tests = readFileSync(join(root, 'packages/durable/test/profile.test.js'), 'utf8')
     .replace('../dist/index.js', 'event-driven-design-durable')
     .replace('../dist/model/index.js', 'event-driven-design-durable/model');
@@ -36,7 +37,7 @@ try {
     import { z } from 'zod';
     import { durableWait, prepareDurableProfile, resumeDurableProfile, type DurableProfileOptions } from 'event-driven-design-durable';
     import { readDurableProfilePin } from 'event-driven-design-durable/model';
-    import { openPostgresStore, type SignalCommand } from 'event-driven-design-durable/postgres';
+    import { abandonPreparedRunInTransaction, stageInTransaction, openPostgresStore, type SignalCommand } from 'event-driven-design-durable/postgres';
     const numeric = contract('number@1', z.number());
     const wait = durableWait(numeric, numeric, 'approved');
     wait.out.out.validate(1);
@@ -63,14 +64,21 @@ try {
       stepId: step.stepId, epoch: step.epoch, workerId: 'worker', commitKey: 'commit', result: { kind: 'computed', packet: outcome.packet },
     });
     const target = await store.getReconciliationTarget(scope, 'step', 'operation');
-    await store.reconcileExternalOperation(scope, profile, {
+    const resolved = await store.reconcileExternalOperation(scope, profile, {
       operationId: target.binding.operationId, stepId: 'step', commandKey: 'review',
       actorId: 'operator', mode: 'manual', expectedRevision: target.revision,
     }, {
       provider: target.binding.provider, policyVersion: target.binding.policyVersion, authorize: () => true,
       async readEvidence(binding) { return { binding, kind: 'succeeded', evidenceRef: 'receipt', value: 5 }; },
     });
+    if (resolved.status === 'mismatch') resolved.receipt.failureCode satisfies string | null;
     await store.withDurableTransaction('workspace', async tx => {
+      const staged = await stageInTransaction(tx.query, 'workspace', {
+        jobId: 'caller-owned', revisionId: 'rev', profilePin: profile.pin, inputs: {},
+      });
+      staged.created satisfies boolean;
+      const abandonment = await abandonPreparedRunInTransaction(tx.query, scope);
+      abandonment satisfies 'stale' | 'invoked' | 'abandoned';
       await tx.query<{ revision: number }>('SELECT revision FROM person');
       await tx.stage({ jobId: 'job', revisionId: 'rev', profilePin: profile.pin, inputs: {} });
     });
@@ -108,13 +116,13 @@ try {
         .replace('../dist/index.js', 'event-driven-design-durable');
       writeFileSync(join(fixture, file + '.test.mjs'), routed);
     }
-    for (const file of ['step-profile.mjs', 'step-worker.mjs', 'lease-worker.mjs', 'external-worker.mjs', 'routing-worker.mjs', 'join-worker.mjs', 'wait-worker.mjs']) {
+    for (const file of ['step-profile.mjs', 'step-worker.mjs', 'lease-worker.mjs', 'external-worker.mjs', 'routing-worker.mjs', 'join-worker.mjs', 'wait-worker.mjs', 'contention.mjs']) {
       const contents = readFileSync(join(root, 'packages/durable/test/fixtures', file), 'utf8')
         .replace('../../dist/index.js', 'event-driven-design-durable')
         .replace('../../dist/postgres/index.js', 'event-driven-design-durable/postgres');
       writeFileSync(join(fixture, 'fixtures', file), contents);
     }
-    assert.match(run(process.execPath, ['--test', '--test-reporter=tap', 'postgres.test.mjs', 'steps.test.mjs', 'leases.test.mjs', 'operations.test.mjs', 'reconciliation.test.mjs', 'timing.test.mjs', 'routing.test.mjs', 'joins.test.mjs', 'signals.test.mjs', 'progress.test.mjs']), /^# pass 40$/m);
+    assert.match(run(process.execPath, ['--test', '--test-reporter=tap', 'postgres.test.mjs', 'steps.test.mjs', 'leases.test.mjs', 'operations.test.mjs', 'reconciliation.test.mjs', 'timing.test.mjs', 'routing.test.mjs', 'joins.test.mjs', 'signals.test.mjs', 'progress.test.mjs']), /^# pass 54$/m);
   }
   console.log('Installed durable profile, passive model, and TypeScript declarations passed.');
 } finally { dispose(); }
