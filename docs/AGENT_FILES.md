@@ -36,6 +36,7 @@ This map is the repository's cross-tool navigation source. No personal home-dire
 | [Dispatcher API/migration](architecture/dispatcher.md) | S02 synchronous instance API, logging/getter compatibility and legacy shim | Using or extending the dispatcher |
 | [System boundaries](architecture/system-boundaries.md) | Layer separation, packets/transport/model/runtime | Affected implementation layer |
 | [Decision register](architecture/decision-register.md) | Status/authority of directions and decisions | Choosing or changing behavior |
+| [Post-spike product discovery](cursor_plans/nodedispatcher-product-discovery.md) / [handoff](cursor_plans/nodedispatcher-product-discovery-handoff.md) | Evidence-led usability, adoption and viability investigation after IAW-2919; not an approved feature roadmap | Resuming base-product discovery |
 | [Extension roadmap](architecture/roadmap.md) | Merged milestones, candidate pilots and future profiles | Planning beyond S51 |
 | [Operate the optional durable host](runbooks/operate-durable-host.md) | PostgreSQL installation, restore, retention and version pins | Running or adopting durable workflows |
 | [Graph artifact storage](artifact-storage.md) | SQLite drafts, revisions and recovery | Saving and exporting graphs |
