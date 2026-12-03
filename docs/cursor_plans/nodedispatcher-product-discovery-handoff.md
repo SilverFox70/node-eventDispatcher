@@ -1,5 +1,12 @@
 # NodeDispatcher product discovery — handoff
 
+## Current primary checkout — December 3, 2026
+
+The primary checkout is now on merged master `eeed404e2e028f24a8f9813fc4ab950c92ba0117` after PR #74 and all five successful hosted CI jobs. The [reconciliation receipt](nodedispatcher-primary-reconciliation-execution.md) records the verified backup of original uncommitted documents and remaining local-only work. No new commit or push was made during reconciliation.
+
+The separately authorized cleanup completed: all 15 named temporary directories were retired only after history-backup verification; all four sealed archives, original 2919 evidence and branch refs remain. Raw verification history and CI logs are retained in the history supplement, with its catalog at local-only `coverage/nodedispatcher-history-index-20261203.json`. Temporary paths in older entries below are historical and no longer live workspaces. Older no-commit/no-merge statements describe their recorded phase. Packages remain unpublished, and no new app has started.
+
+
 ## Runbook review follow-up — December 3, 2026
 
 The reviewed schema-12 installation/transaction section has been restored in the combined candidate's operating runbook. This closes the final review's P2 documentation omission. Runtime and all earlier verification evidence are unchanged; the [combined execution journal](nodedispatcher-schema12-next-candidate-execution.md#reviewed-runbook-restoration--december-3-2026) records the documentation checks and updated recovery bundle. Earlier archives remain intact. No publication or new application work.

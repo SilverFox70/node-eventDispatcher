@@ -10,7 +10,7 @@ Provider operations use the linear durable profile. Recovery of an uncertain pro
 
 ## Current discovery direction — consolidate, then test adoption
 
-User direction, December 2, 2026: consolidate and verify the reusable schema-12 improvements learned in IAW-2919 before starting another application. The [SC12-r1 plan](../cursor_plans/nodedispatcher-schema12-consolidation-plan.md) proposes caller-owned staging, safe prepared abandonment, attributable mismatch settlement, clean setup and package/DB/process acceptance. These capabilities are consolidated in the local `feature/schema12-consolidation` candidate; see its execution journal for proof. They are not merged into master or published, and another app remains unstarted.
+User direction, December 2–3, 2026: consolidate and verify the reusable schema-12 improvements learned in IAW-2919 before starting another application. The approved [SC12-r1 plan](../cursor_plans/nodedispatcher-schema12-consolidation-plan.md) was executed and accepted: caller-owned staging, safe prepared abandonment, attributable mismatch settlement, fresh schema setup and real package/DB/process proof. These changes and the Next fixture 16.4.6 repair merged through [PR #74](https://github.com/SilverFox70/node-eventDispatcher/pull/74), with all five hosted CI jobs passing. Durable is `1.0.0-next.1` / schema 012. No packages were published, and another app remains unstarted.
 
 There are no external users. Customer upgrade paths, compatibility aliases, deprecation periods and old-binary coexistence are not requirements. Preserve historical application/packs as evidence; keep product transaction/recovery safety. Durability remains optional, and consolidation does not restrict future composition or visual tooling.
 
