@@ -13,9 +13,11 @@ The numbered roadmap is merged through S51. Core provides a typed JSON/DAG graph
 
 See [system boundaries](system-boundaries.md), the [decision register](decision-register.md), the [extension merge index](../cursor_plans/fbp-extensions/INDEX.md) and the [roadmap beyond S51](roadmap.md).
 
-## Local consolidation candidate
+## Merged schema-12 consolidation
 
-The unmerged `feature/schema12-next-candidate` worktree combines the completed schema-12 consolidation (durable `1.0.0-next.1` / schema 012) and Next fixture 16.4.6 repair. It retains caller-owned PostgreSQL staging, safe prepared abandonment and attributable mismatch settlement. See the [combined execution journal](../cursor_plans/nodedispatcher-schema12-next-candidate-execution.md) for current verification and the preserved separate receipts. Master's merged roadmap remains through S51; this local candidate is not merged or published. Durability remains optional, and customer migration/backward API support is not required for this unreleased product.
+[PR #74](https://github.com/SilverFox70/node-eventDispatcher/pull/74) merged the verified schema-12 consolidation and Next fixture 16.4.6 repair into master at `eeed404e2e028f24a8f9813fc4ab950c92ba0117`. Durable is `1.0.0-next.1` / schema 012, with caller-owned PostgreSQL staging, safe prepared abandonment and attributable mismatch settlement. All five hosted CI jobs passed before merge. The numbered roadmap remains through S51; this is the subsequent unnumbered consolidation, not a new numbered slice or package publication.
+
+The [combined execution journal](../cursor_plans/nodedispatcher-schema12-next-candidate-execution.md) retains the earlier local acceptance history. The [primary reconciliation receipt](../cursor_plans/nodedispatcher-primary-reconciliation-execution.md) records the current checkout, preserved documentation and completed temporary-worktree cleanup. Durability remains optional; customer migration/backward API support is not required for this unreleased product. No new application has started.
 
 ## Authority and maintenance
 
