@@ -48,6 +48,7 @@ export async function prepareExternalOperation(pool: Pool, scope: StepScope, cla
       ON CONFLICT DO NOTHING RETURNING operation_id, fingerprint, state
     `, [...key, randomUUID(), resourceKey, revision, policyVersion, fingerprint])).rows[0];
     if (!operation || operation.fingerprint !== fingerprint) throw new FlowError('INPUT_CONFLICT');
+    if (operation.state === 'abandoned' || operation.state === 'mismatch') throw new FlowError('EXTERNAL_OPERATION_HELD');
     const { rowCount } = await client.query(`
       INSERT INTO nodeflow_durable.external_step_operations VALUES ($1,$2)
       ON CONFLICT (step_id) DO UPDATE SET operation_id = EXCLUDED.operation_id

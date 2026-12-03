@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { packet } from 'event-driven-design';
 import { prepareDurableProfile, startStepWorker } from '../dist/index.js';
-import { openPostgresStore } from '../dist/postgres/index.js';
+import { abandonPreparedRunInTransaction, openPostgresStore } from '../dist/postgres/index.js';
 import { joinInput, joinProfile, joinProfileOptions } from './fixtures/join-profile.mjs';
 
 const adminUrl = process.env.FBP_POSTGRES_TEST_URL;
@@ -165,6 +165,20 @@ test('the join transaction refuses invalid persisted ports and output payloads w
     [run.scope.runId, species.input.packetId, JSON.stringify({ ...species.input, value: 'wrong' })]);
   await assert.rejects(commit(run, species), { code: 'OUTPUT_CONTRACT' });
   assert.equal(await count(run, 'join_slots'), 1);
+  assert.equal(await count(run, 'join_completions'), 0);
+  assert.deepEqual(await read(run), []);
+});
+
+
+test('prepared abandonment removes populated partial joins without a completion', async () => {
+  const run = await stage('abandon-partial', { stats: [[1, 'key']], species: [[2, 'key']] });
+  const claims = await claimAll(run);
+  await commit(run, claims.find(claim => claim.inputPort === 'stats'));
+  assert.equal(await count(run, 'join_slots'), 1);
+  assert.equal(await store.withDurableTransaction(run.scope.workspaceId,
+    tx => abandonPreparedRunInTransaction(tx.query, run.scope)), 'abandoned');
+  assert.equal(await count(run, 'join_groups'), 0);
+  assert.equal(await count(run, 'join_slots'), 0);
   assert.equal(await count(run, 'join_completions'), 0);
   assert.deepEqual(await read(run), []);
 });

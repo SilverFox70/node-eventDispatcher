@@ -3,9 +3,10 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
+import { waitForBlock } from './fixtures/contention.mjs';
 import { packet } from 'event-driven-design';
 import { stagePersonUpdate } from '../../../examples/durable/update-person.mjs';
-import { openPostgresStore } from '../dist/postgres/index.js';
+import { openPostgresStore, stageInTransaction } from '../dist/postgres/index.js';
 
 const adminUrl = process.env.FBP_POSTGRES_TEST_URL;
 assert(adminUrl, 'Set FBP_POSTGRES_TEST_URL to an isolated PostgreSQL test server with CREATEDB access.');
@@ -172,6 +173,97 @@ test('a disconnected transaction rolls back and the pool still accepts work', as
   assert((await store.withDurableTransaction(workspace, tx => tx.stage(submission('after-disconnect')))).created);
 });
 
+async function callerTransaction(work) {
+  const client = new pg.Client({ connectionString: observer.options.connectionString });
+  client.on('error', () => {});
+  await client.connect();
+  try {
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+    const query = (sql, values) => client.query(sql, [...values]);
+    const result = await work(query, client);
+    assert.equal((await client.query('COMMIT')).command, 'COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally { await client.end(); }
+}
+
+test('caller-owned staging commits and rolls back with its business transaction', async () => {
+  await observer.query('INSERT INTO person VALUES (2, 0)');
+  const revision = async () => (await observer.query('SELECT revision FROM person WHERE id=2')).rows[0].revision;
+  const request = submission('caller-commit');
+  const first = await callerTransaction(async query => {
+    const run = await stageInTransaction(query, workspace, request);
+    await query('UPDATE person SET revision=revision+1 WHERE id=$1', [2]);
+    assert.equal(await count('caller-commit'), 0);
+    assert.equal(await revision(), 0);
+    return run;
+  });
+  assert.equal(first.created, true);
+  assert.equal(await revision(), 1);
+  assert.equal(await count('caller-commit'), 1);
+  assert.deepEqual(await callerTransaction(query => stageInTransaction(query, workspace, request)),
+    { runId: first.runId, created: false });
+  for (const mode of ['throw', 'stale', 'disconnect']) {
+    await assert.rejects(callerTransaction(async (query, client) => {
+      await stageInTransaction(query, workspace, submission('caller-' + mode));
+      if (mode === 'stale') {
+        const changed = await query('UPDATE person SET revision=99 WHERE id=2 AND revision=0', []);
+        if (changed.rowCount !== 1) throw Error('PERSON_REVISION_CONFLICT');
+      }
+      await query('UPDATE person SET revision=99 WHERE id=2', []);
+      if (mode === 'disconnect') {
+        const { rows: [row] } = await client.query('SELECT pg_backend_pid() AS pid');
+        await observer.query('SELECT pg_terminate_backend($1, 1000)', [row.pid]);
+      }
+      throw Error('caller refused');
+    }), mode === 'stale' ? /PERSON_REVISION_CONFLICT/ : /caller refused/);
+    assert.equal(await count('caller-' + mode), 0);
+    assert.equal(await revision(), 1);
+  }
+  await assert.rejects(stageInTransaction(() => assert.fail('no invalid submission query'), workspace, null),
+    { code: 'INVALID_SUBMISSION' });
+  const failure = new Error('query failed');
+  await assert.rejects(stageInTransaction(async () => { throw failure; }, workspace, request), error => error === failure);
+});
+
+test('caller-owned racing submissions see the winning commit or rollback', async () => {
+  for (const mode of ['same', 'conflict', 'rollback']) {
+    const one = new pg.Client({ connectionString: observer.options.connectionString });
+    const two = new pg.Client({ connectionString: observer.options.connectionString });
+    await one.connect(); await two.connect();
+    try {
+      await one.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+      await two.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+      const [{ rows: [a] }, { rows: [b] }] = await Promise.all([
+        one.query('SELECT pg_backend_pid() AS pid'), two.query('SELECT pg_backend_pid() AS pid'),
+      ]);
+      const request = submission('caller-race-' + mode);
+      const first = await stageInTransaction((sql, values) => one.query(sql, [...values]), workspace, request);
+      const pending = stageInTransaction((sql, values) => two.query(sql, [...values]), workspace,
+        mode === 'conflict' ? submission(request.jobId, 2) : request).then(value => ({ value }), error => ({ error }));
+      await waitForBlock(observer, a.pid, b.pid);
+      assert.equal(await count(request.jobId), 0);
+      await one.query(mode === 'rollback' ? 'ROLLBACK' : 'COMMIT');
+      const result = await pending;
+      if (mode === 'conflict') {
+        assert.equal(result.error.code, 'INPUT_CONFLICT');
+        await two.query('ROLLBACK');
+      } else {
+        assert.equal(result.value.created, mode === 'rollback');
+        if (mode === 'same') assert.equal(result.value.runId, first.runId);
+        else assert.notEqual(result.value.runId, first.runId);
+        await two.query('COMMIT');
+      }
+      assert.equal(await count(request.jobId), 1);
+    } finally {
+      await one.query('ROLLBACK').catch(() => {}); await two.query('ROLLBACK').catch(() => {});
+      await one.end(); await two.end();
+    }
+  }
+});
+
 test('invalid envelopes refuse before inserts and unknown schema versions refuse migration', async () => {
   const request = submission('invalid');
   const invalid = [
@@ -189,6 +281,9 @@ test('invalid envelopes refuse before inserts and unknown schema versions refuse
   }
   assert.equal(await count('invalid'), 0);
   await assert.rejects(store.withDurableTransaction('!', () => {}), { code: 'INVALID_WORKSPACE' });
+  await assert.rejects(stageInTransaction(() => {
+    assert.fail('invalid workspace must not reach the caller transaction');
+  }, '!', request), { code: 'INVALID_WORKSPACE' });
   await observer.query('UPDATE nodeflow_durable.schema_version SET version = 99');
   await assert.rejects(store.migrate(), { code: 'UNSUPPORTED_DURABLE_SCHEMA' });
 });

@@ -4,12 +4,16 @@ The durable host is a server package. Keep the PostgreSQL connection, executable
 
 The [approval example](../../examples/durable/README.md) shows a minimal application transaction, persisted wait and authorized continuation. The application owns authentication, its version resolver and its provider policies.
 
-## Install and upgrade
+## Install the current candidate
 
-1. Keep the deployment lockfile, graph artifacts and versioned executable bindings alongside the backup policy. Record the durable package version, migration level, execution digest and adapter digest.
-2. Use a migration owner to run `store.migrate()` against an empty database or an approved older schema. Application roles should have only the table permissions needed by their host commands. They should have no ownership, DDL, trigger management or direct destructive table privileges. Keep operator and migration credentials separate.
-3. Before an upgrade, pause effects and quiesce writers, capture a recovery point and rehearse restoration into a separate database. Preserve old binding versions for live runs. Deploy the schema and compatible binaries in the reviewed order.
-4. Verify a paused run with the exact artifact and binding, then restore normal processing. A newer unsupported schema or incompatible pin refuses. An application rollback alone does not revert the database. Reverting the database also reverts recorded effects, so reconcile the gap before restoring live access.
+The local schema-12 consolidation candidate is durable `1.0.0-next.1`, alongside compatible core/artifact packages identified by exact tarball hashes. It is not published. There are no external users; this candidate does not require customer upgrade paths, old-API compatibility, binary coexistence or down migrations. Historical app proof packs remain research evidence and must not be replaced during product verification.
+
+1. Use a fresh PostgreSQL 18 database and record package versions/hashes, schema 012, graph revision and executable/adapter pins.
+2. Explicitly run `store.migrate()` with a migration owner before runtime work. Setup is repeatable; a newer unsupported schema refuses. Opening a pool does not automatically perform this check.
+3. Use restricted application roles without ownership, DDL, trigger management or direct destructive table privileges. Keep operator and migration credentials separate.
+4. Keep the current candidate's graph artifacts and exact executable bindings with its backup policy. On restart reconstruct only approved bindings and refuse missing/mismatched pins before effects.
+
+Caller-owned transactions must be Read Committed, forward every stage/abandon statement to the same active transaction, await operations and abort on error. Those are trusted host preconditions; the raw executor API does not enforce lifetime/isolation. The store-owned callback offers checked scoped capabilities. See the [durable package guide](../../packages/durable/README.md).
 
 ## Backup and restore
 

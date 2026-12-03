@@ -8,7 +8,15 @@ S39–S51 delivered a PostgreSQL host for eligible pinned graphs. It stages obli
 
 Provider operations use the linear durable profile. Recovery of an uncertain provider operation depends on authoritative evidence or a supported idempotency guarantee. Retained artifacts and bindings must be available to resume a pinned run.
 
-## Candidate next step — one durable obligation
+## Current discovery direction — consolidate, then test adoption
+
+User direction, December 2, 2026: consolidate and verify the reusable schema-12 improvements learned in IAW-2919 before starting another application. The [SC12-r1 plan](../cursor_plans/nodedispatcher-schema12-consolidation-plan.md) proposes caller-owned staging, safe prepared abandonment, attributable mismatch settlement, clean setup and package/DB/process acceptance. These capabilities are consolidated in the local `feature/schema12-consolidation` candidate; see its execution journal for proof. They are not merged into master or published, and another app remains unstarted.
+
+There are no external users. Customer upgrade paths, compatibility aliases, deprecation periods and old-binary coexistence are not requirements. Preserve historical application/packs as evidence; keep product transaction/recovery safety. Durability remains optional, and consolidation does not restrict future composition or visual tooling.
+
+After consolidation acceptance, use one small independent durable obligation to learn about adoption/value. This is the next learning exercise, not a permanent product audience decision. See the [revised discovery plan](../cursor_plans/nodedispatcher-product-discovery.md).
+
+### Subsequent learning exercise — one durable obligation
 
 A bounded pilot would compare one durable obligation with its current application implementation. Start by verifying the actual transaction and provider boundaries. Use an isolated branch and controlled effects to demonstrate atomic staging, safe recovery after provider acceptance, one mutation and progress for unrelated work. Compare the time and effort to diagnose a stalled operation, test a step and change a workflow rule. Account-status projection is a separate consistency and maintainability study. These candidates require their own scope and acceptance evidence.
 

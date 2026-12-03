@@ -8,7 +8,7 @@ import type { SignalAuthorization, SignalCommand } from '../signals/model.js';
 export type { SignalAuthorization, SignalCommand, SignalReceipt } from '../signals/model.js';
 import { commitRoutingStep, flushRouting, readRoutedOutputs } from './routing.js';
 import type { RoutingCommand } from '../delivery/model.js';
-import { runTiming } from './run-timing.js';
+import { abandonPreparedRunInTransaction as abandonPreparedRun, runTiming } from './run-timing.js';
 import { scheduleStepRetry } from './retry.js';
 import { getReconciliationTarget } from './reconciliation-target.js';
 import { reconcileExternalOperation } from './reconcile.js';
@@ -23,7 +23,10 @@ import pg from 'pg';
 import { validIdentifier } from '../submission/input.js';
 import type { StagedRun, Submission } from '../submission/input.js';
 import { migrate } from './migrate.js';
-import { stageRun } from './stage.js';
+import { stageInTransaction } from './stage.js';
+import type { SubmissionQuery } from './stage.js';
+export { stageInTransaction } from './stage.js';
+export type { SubmissionQuery } from './stage.js';
 import { commitStep, publishStepWake } from './outcome.js';
 import { claimSteps, heartbeatStep } from './leases.js';
 import { initializeSteps, sweepReady } from './ready.js';
@@ -41,6 +44,11 @@ export type DurableTransaction = Readonly<{
     Promise<Readonly<{ rows: Row[]; rowCount: number | null }>>;
   stage(input: Submission): Promise<StagedRun>;
 }>;
+
+/** Cancel a never-invoked run within the caller's Read Committed transaction. */
+export function abandonPreparedRunInTransaction(query: SubmissionQuery, scope: StepScope) {
+  return abandonPreparedRun(query, scope);
+}
 
 const transactionScope = new AsyncLocalStorage<object>();
 const domainStatement = /^\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH)\b/i;
@@ -78,7 +86,7 @@ export function openPostgresStore(connectionString: string) {
             return { rows, rowCount };
           });
         },
-        stage: (input: Submission) => operation(() => stageRun(client, workspaceId, input)),
+        stage: (input: Submission) => operation(() => stageInTransaction((sql, values) => client.query(sql, [...values]), workspaceId, input)),
       });
       try {
         const result = await transactionScope.run(owner, () => work(tx));

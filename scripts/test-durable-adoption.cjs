@@ -31,7 +31,7 @@ function refuse(database, entry, args, reason) {
 
 function copyDemo(root, fixture) {
   cpSync(join(root, 'examples/durable/approval'), join(fixture, 'approval'), { recursive: true });
-  cpSync(join(root, 'scripts/durable-adoption/legacy.mjs'), join(fixture, 'legacy.mjs'));
+  cpSync(join(root, 'scripts/durable-adoption/seed.mjs'), join(fixture, 'seed.mjs'));
   mkdirSync(join(fixture, 'fixtures'));
   for (const file of ['join-profile.mjs', 'step-profile.mjs']) {
     const input = readFileSync(join(root, 'packages/durable/test/fixtures', file), 'utf8')
@@ -96,14 +96,14 @@ async function main() {
   }
   try {
     copyDemo(packed.root, packed.fixture);
-    const { seedLegacy, verifyMissingEvidence } = await import(pathToFileURL(join(packed.fixture, 'legacy.mjs')).href);
+    const { seedCurrent, verifyMissingEvidence } = await import(pathToFileURL(join(packed.fixture, 'seed.mjs')).href);
     const cli = join(packed.fixture, 'approval/cli.mjs');
     const migrate = join(packed.fixture, 'approval/migrate.mjs');
     const { database: source, observer } = await createDatabase();
-    const legacy = await seedLegacy(observer, source);
+    const seeded = await seedCurrent(observer, source);
     const history = await retained(observer);
     execute(source, migrate);
-    assert.equal((await observer.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, 10);
+    assert.equal((await observer.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, 12);
     assert.equal(await retained(observer), history);
     await assertRetention(observer);
     assert.equal(await retained(observer), history);
@@ -115,14 +115,14 @@ async function main() {
     restore(restored, archive);
     assert.equal(await retained(target), history);
     await assertRetention(target);
-    await verifyMissingEvidence(restored, legacy.uncertain);
-    await target.query('UPDATE nodeflow_durable.schema_version SET version=11');
+    await verifyMissingEvidence(restored, seeded.uncertain);
+    await target.query('UPDATE nodeflow_durable.schema_version SET version=13');
     refuse(restored, migrate, [], /UNSUPPORTED_DURABLE_SCHEMA/);
-    await target.query('UPDATE nodeflow_durable.schema_version SET version=10');
+    await target.query('UPDATE nodeflow_durable.schema_version SET version=12');
 
-    const runId = legacy.approval.runId;
+    const runId = seeded.approval.runId;
     const complete = json(restored, cli, ['approve', runId]);
-    assertResumed(complete, legacy.approval, 'packed-approval');
+    assertResumed(complete, seeded.approval, 'packed-approval');
     assert.deepEqual(json(restored, cli, ['approve', runId]), complete);
     const { rows: [counts] } = await target.query(`SELECT
       (SELECT count(*)::integer FROM nodeflow_durable.signal_inbox WHERE run_id=$1 AND state='consumed') AS signals,

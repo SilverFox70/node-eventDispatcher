@@ -12,7 +12,7 @@ export async function readTarget(db: Pool | PoolClient, scope: StepScope, stepId
   const { rows: [row] } = await db.query<{
     provider: string; business_key: string; resource_key: string; resource_revision: number;
     fingerprint: string; policy_version: string; resolution_revision: number; state: string;
-    result_json: string | null; hold_reason: string | null; next_review_at: Date | null;
+    intent_step_id: string | null; result_json: string | null; hold_reason: string | null; next_review_at: Date | null;
     step_status: string; node_id: string; envelope: string; execution_digest: string; adapter_digest: string;
   }>(`
     SELECT o.*, s.status AS step_status, s.node_id, p.envelope, r.execution_digest, r.adapter_digest

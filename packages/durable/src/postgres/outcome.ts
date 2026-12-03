@@ -6,6 +6,7 @@ import type { Pool, PoolClient } from 'pg';
 import { checkPin, checkScope, claimBudget, interpretResult, readCommit } from '../steps/model.js';
 import type { CommittedStep, DurableProfile, StepCommit, StepScope } from '../steps/model.js';
 import { addReady, storePacket } from './ready.js';
+import type { SubmissionQuery } from './stage.js';
 import { inTransaction } from './transaction.js';
 
 type OutcomeRow = {
@@ -55,8 +56,9 @@ export function commitStep(pool: Pool, scope: StepScope, profile: DurableProfile
     if (changed.rowCount !== 1) throw new FlowError('STALE_CLAIM');
     if (profile.routed && outcome.failureCode) {
       await client.query("UPDATE nodeflow_durable.workflow_runs SET status='failed',terminal_at=clock_timestamp() WHERE run_id=$1", [scope.runId]);
-      await clearPartialJoins(client, scope.runId);
-      await closeWaits(client, scope.runId);
+      const query: SubmissionQuery = (sql, values) => client.query(sql, [...values]);
+      await clearPartialJoins(query, scope.runId);
+      await closeWaits(query, scope.runId);
     }
     await finishRunIfDone(client, scope.runId);
     return saved;

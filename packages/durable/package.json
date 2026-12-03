@@ -1,6 +1,6 @@
 {
   "name": "event-driven-design-durable",
-  "version": "1.0.0",
+  "version": "1.0.0-next.1",
   "description": "Optional replay eligibility and pinned task invocation for NodeDispatcher",
   "license": "ISC",
   "type": "module",

@@ -20,10 +20,11 @@ export type ReconciliationAdapter = Readonly<{
 }>;
 export type ReconciliationEvidence = Readonly<{
   binding: ReconciliationBinding; evidenceRef: string;
-} & ({ kind: 'succeeded'; value: Json } |
+} & ({ kind: 'succeeded'; value: Json } | { kind: 'mismatch' } |
   { kind: 'inconclusive'; reason: 'ABSENT' | 'UNAVAILABLE' | 'PENDING'; reviewAfterMs: number })>;
 export type ReconciliationResult = Readonly<
   { status: 'succeeded'; revision: number; receipt: CommittedStep } |
+  { status: 'mismatch'; revision: number; receipt: CommittedStep } |
   { status: 'inconclusive'; revision: number; reason: string; nextReviewAt: string }>;
 
 export function readCommand(input: ReconciliationCommand): ReconciliationCommand {
@@ -42,6 +43,7 @@ export function readEvidence(input: unknown, binding: ReconciliationBinding): Re
   if (!value || !Object.hasOwn(value, 'binding') || serialize(value.binding) !== serialize(binding) ||
       !validIdentifier(value.evidenceRef)) throw new FlowError('INVALID_PROVIDER_EVIDENCE');
   if (value.kind === 'succeeded' && Object.keys(value).length === 4 && Object.hasOwn(value, 'value')) return value;
+  if (value.kind === 'mismatch' && Object.keys(value).length === 3) return value;
   if (value.kind === 'inconclusive' && Object.keys(value).length === 5 &&
       ['ABSENT', 'UNAVAILABLE', 'PENDING'].includes(value.reason) && Number.isInteger(value.reviewAfterMs) &&
       value.reviewAfterMs >= 1 && value.reviewAfterMs <= 86400000) return value;

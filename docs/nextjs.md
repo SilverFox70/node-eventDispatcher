@@ -1,6 +1,6 @@
 # Run the packaged framework inside Next.js
 
-S17 supplies a small App Router application under fixtures/next-consumer. It installs an actual event-driven-design tarball, not checkout source aliases. The core library gains no Next, React, server-only or browser-test dependency. This fixture pins Next16.4.3, React/ReactDOM19.3.1 and Node26.13.0/npm11.20.0; it does not claim compatibility with every historical Next release.
+S17 supplies a small App Router application under fixtures/next-consumer. It installs an actual event-driven-design tarball, not checkout source aliases. The core library gains no Next, React, server-only or browser-test dependency. This fixture pins Next16.4.6, React/ReactDOM19.3.1 and Node26.13.0/npm11.20.0; it does not claim compatibility with every historical Next release.
 
 From the repository root:
 

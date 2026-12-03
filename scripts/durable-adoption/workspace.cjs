@@ -31,7 +31,14 @@ function installWorkspace(root, target) {
   cpSync(join(root, 'examples/durable/approval'), join(host, 'src'), { recursive: true });
   const app = {
     name: 'approval-host', version: '1.0.0', private: true, type: 'module',
-    dependencies: { 'event-driven-design': '1.0.0', 'event-driven-design-artifacts': '1.0.0', 'event-driven-design-durable': '1.0.0', zod: original.dependencies.zod },
+    dependencies: {
+      [original.name]: original.version,
+      ...Object.fromEntries(['artifacts', 'durable'].map(name => {
+        const dependency = read(join(target, 'packages', name, 'package.json'));
+        return [dependency.name, dependency.version];
+      })),
+      zod: original.dependencies.zod,
+    },
     scripts: { build: "node -e \"require('node:fs').cpSync('src','dist',{recursive:true})\"" },
   };
   write(join(host, 'package.json'), app);

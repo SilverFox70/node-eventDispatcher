@@ -31,6 +31,12 @@ A computed result carries an output packet and the attempt IDs from that invocat
 
 The passive `event-driven-design-durable/model` entry reads a profile pin without loading runtime or SQL code. From the repository, run `npm run build` and `npm run test:durable` for the coverage gate and installed-package verification.
 
+## Local schema-12 candidate
+
+The unreleased consolidation candidate is `event-driven-design-durable@1.0.0-next.1`, using schema 012. Install identified compatible core/durable tarballs; record their hashes and executable pins. Core remains usable without this optional package. This product has no external users: old-API shims, customer upgrades and database downgrades are not supported product obligations for this candidate.
+
+Call `await store.migrate()` explicitly during trusted host setup against a fresh PostgreSQL 18 database. It applies migrations 001–012, is safe to repeat, and refuses a newer schema. `openPostgresStore()` opens a pool; it does not implicitly migrate or verify schema on every operation. Use a migration role for setup and a restricted application role for runtime.
+
 ## Stage a workflow in the business transaction
 
 The server-only `event-driven-design-durable/postgres` entry provides `openPostgresStore(connectionString)`. Run `await store.migrate()` during host setup against PostgreSQL 18. The migration owns the `nodeflow_durable` schema. Use the same database for the application's tables and the obligation. Close the pool when the host shuts down.
@@ -55,6 +61,25 @@ The uniqueness key is workspace plus job ID. For the same key, replay the origin
 
 The adapter stores a queued obligation. S41 adds atomic step continuation and S42 adds worker recovery. The real database suite is `npm run test:postgres`. Set `FBP_POSTGRES_TEST_URL` to a disposable PostgreSQL 18 server with permission to create and drop test databases. Build core first with `npm run build`. The suite tests the source workspace and the installed package.
 
+## Use an existing PostgreSQL transaction
+
+Import `stageInTransaction` and `SubmissionQuery` from `event-driven-design-durable/postgres` when the application already owns a transaction. The trusted executor forwards every statement and value to that **same open Read Committed transaction**:
+
+```ts
+await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+try {
+  const query: SubmissionQuery = (sql, values) => client.query(sql, [...values]);
+  const run = await stageInTransaction(query, authorizedWorkspaceId, submission);
+  if (run.created) await client.query('INSERT INTO business_work(job_id) VALUES ($1)', [submission.jobId]);
+  await client.query('COMMIT');
+} catch (error) {
+  await client.query('ROLLBACK');
+  throw error;
+}
+```
+
+The caller owns connection lifecycle, authorization, domain revision checks, commit confirmation and rollback. Await all work and propagate errors; never pass a pool/autocommit executor or another connection. This low-level function cannot detect wrong isolation, a leaked executor, pending work or swallowed errors. The store-owned callback above supplies its own checked lifetime/pending/error behavior. Both paths use the same submission algorithm. No ORM is required; adapter-specific parameter conversion stays with its host.
+
 ## Commit a step and its continuation
 
 After staging, pass the authorized workspace and run ID as `scope`. Reopen the exact durable profile and call `store.initializeSteps(scope, profile)`. This idempotent operation validates stored input packets and creates the initial ready steps. `store.sweepReady(scope)` lists up to 100 ready steps for that run in creation order. The sweep reads persisted readiness directly.
@@ -69,7 +94,7 @@ After initialization, run `startStepWorker` from `event-driven-design-durable` w
 
 Hosts that manage their own worker can call `store.claimSteps(scope, profile, { workerId, leaseMs, limit })` and `store.heartbeatStep(scope, claim, leaseMs)`. Claiming increments the epoch. A commit must carry the claim's worker ID and epoch. After expiry, an old worker cannot renew its lease or commit. Retrying the exact command after a successful commit still returns that worker's receipt.
 
-Each lease consumes one invocation allowance. The worker uses `profile.invokeOnce` so in-process retries cannot multiply the recovery budget. By default an expired claim is held. A node's explicit retry allowance permits a bounded number of takeovers of its reviewed pure computation. Returned task failures are terminal in this slice. Persisted retry delays and deadline policy belong to S45. Existing S41 rows upgrade with one claim allowance.
+Each lease consumes one invocation allowance. The worker uses `profile.invokeOnce` so in-process retries cannot multiply the recovery budget. By default an expired claim is held. A node's explicit retry allowance permits a bounded number of takeovers of its reviewed pure computation. Returned task failures are terminal in this slice. Persisted retry delays and deadline policy belong to S45. The default claim allowance is one invocation unless explicit policy grants more.
 
 S42 workers sweep one authorized run. A notification can prompt a sweep, and periodic polling still works if the listener disappears. The worker can recompute eligible work, while the outcome store accepts at most one committed result.
 
@@ -78,6 +103,8 @@ S42 workers sweep one authorized run. A notification can prompt a sweep, and per
 Use a dedicated host for runs containing external operations. The host claims the step, then calls `prepareExternalOperation(scope, claim, request)` with the provider, business key, resource key, revision, policy version, and JSON payload. The business key and fingerprint identify one operation across jobs. Revisions are registered in ascending order per resource, and earlier unresolved revisions block later calls.
 
 S43 supports the conservative `reconcile-required` policy. Call `invokeExternalOperation(scope, claim, operationId, request, send)` with the same request. The store commits a single invocation permit before it calls `send`. The callback owns one provider request and validates the response before returning JSON. A lost or invalid response holds the operation as uncertain. An expired worker cannot obtain a permit or save a late result.
+
+Cancellation releases a prepared reservation once no queued run links to it. The store retains it as `abandoned` with its original business key and resource revision. A later revision can invoke, and replaying the abandoned key is held. An operation with an invocation permit keeps its existing fence. Applications that authorize cancellation inside their own PostgreSQL transaction can call `abandonPreparedRunInTransaction(query, scope)` under Read Committed. It returns `invoked` if a linked operation already has an invocation permit, `stale` if the run is unavailable for cancellation, or `abandoned` when it cancels the run. The caller owns authorization and domain-revision preconditions. Cancellation releases only prepared reservations with no remaining linked queued run; shared work remains reserved. Abandoned identities remain retained and cannot be reopened. Invocation evidence prevents this command from treating a sent request as unsent. General cancellation also preserves unresolved invocation history; it never undoes a provider effect.
 
 Use `recoverExternalOperation(scope, operationId)` to inspect the linked operation and mark expired intent uncertain. Recovery does not dispatch a request. A dedicated host can claim a still-prepared operation with `external: true` within the original claim budget. Linked steps stay out of the ordinary worker pool. S44 owns evidence-backed reconciliation and continuation from the ledger.
 
@@ -88,6 +115,11 @@ After recording uncertainty, read the linked step with `getReconciliationTarget(
 The command identifies the actor, step, operation, command key, and lookup or manual mode. The host's pinned adapter authorizes the actor for that scope and returns provider evidence. For manual decisions, the adapter verifies the operator's evidence independently. Evidence carries the complete binding and a safe reference. A successful result must satisfy the pinned output contract and match any previously recorded result.
 
 The operation change, step output, successor, wake, and accepted audit record commit together. A stale, unauthorized, conflicting or duplicate scoped decision is refused and audited. An inconclusive result records a reason and a database-time review timestamp while leaving the operation held. Provider absence gives no new invocation permit. The supported policy requires provider evidence to continue.
+
+An adapter may return exact `{ binding, evidenceRef, kind: 'mismatch' }` evidence when an invoked uncertain request can be attributed but its observed result does not satisfy the intended operation. Only the original invoked step with one operation link can settle this way, using its expected resolution revision and exact pinned non-routed profile. The transaction records operation `mismatch`, one failed step/outcome with `PROVIDER_MISMATCH`, and a `MISMATCH` audit. The result has `status: 'mismatch'` and a receipt with null output packet/successor. It produces no success continuation or domain apply. A later eligible resource revision may proceed; the old operation cannot be resent or reprepared.
+
+The adapter is responsible for truthful provider attribution; the runtime checks the supplied exact binding and command. Foreign/malformed evidence, stale commands, shared operations and attempts to replace success refuse. ABSENT/PENDING/UNAVAILABLE evidence keeps the operation held. Supported external operations remain linear; these additions do not enable routed sends.
+
 
 ## Persist workflow time and retry policy
 

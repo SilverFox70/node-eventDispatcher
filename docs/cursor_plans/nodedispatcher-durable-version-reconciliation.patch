@@ -1,0 +1,39 @@
+--- a/packages/durable/package.json
++++ b/packages/durable/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "event-driven-design-durable",
+-  "version": "1.0.0",
++  "version": "1.0.0-proof.da295aa",
+   "description": "Optional replay eligibility and pinned task invocation for NodeDispatcher",
+   "license": "ISC",
+   "type": "module",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -2366,7 +2366,7 @@
+     },
+     "packages/durable": {
+       "name": "event-driven-design-durable",
+-      "version": "1.0.0",
++      "version": "1.0.0-proof.da295aa",
+       "license": "ISC",
+       "dependencies": {
+         "pg": "8.23.1"
+--- a/scripts/durable-adoption/workspace.cjs
++++ b/scripts/durable-adoption/workspace.cjs
+@@ -31,7 +31,14 @@
+   cpSync(join(root, 'examples/durable/approval'), join(host, 'src'), { recursive: true });
+   const app = {
+     name: 'approval-host', version: '1.0.0', private: true, type: 'module',
+-    dependencies: { 'event-driven-design': '1.0.0', 'event-driven-design-artifacts': '1.0.0', 'event-driven-design-durable': '1.0.0', zod: original.dependencies.zod },
++    dependencies: {
++      [original.name]: original.version,
++      ...Object.fromEntries(['artifacts', 'durable'].map(name => {
++        const dependency = read(join(target, 'packages', name, 'package.json'));
++        return [dependency.name, dependency.version];
++      })),
++      zod: original.dependencies.zod,
++    },
+     scripts: { build: "node -e \"require('node:fs').cpSync('src','dist',{recursive:true})\"" },
+   };
+   write(join(host, 'package.json'), app);

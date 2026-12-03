@@ -1,0 +1,8 @@
+# Baseline schema12-master-20261202
+
+Captured December 2, 2026 before source changes, isolated worktree `/private/tmp/nodedispatcher-sc12`, base `7012bf358100db04af0de2ef7a20c57975c62f0c`. Dirty scope at capture was copied discovery/planning documentation plus execution journal only; no runtime/test/config/lock changes. Node 26.13.0, npm 11.20.0, root lock SHA-256 `c058f82924ae53704f32e5f03ba9a1e24ad7302ddcfb4d9c8747a4e0051bdaad`; checked-in TypeScript/ESLint/c8 configuration and locked dependencies, fresh offline npm ci.
+
+- `npm run check`: exit 0, core/type-consumer checks, repository lint, editor/artifacts/durable builds. Empty diagnostic multiset. Raw output `/private/tmp/nodedispatcher-sc12-evidence/baseline-check.log`.
+- `npm run test:postgres`: exit 0; 40 source DB tests, per-file coverage gate and installed packed consumer passed. PostgreSQL 18 in dedicated loopback container; `FBP_POSTGRES_TEST_URL` set to the fixture, no existing DB used. Raw output `/private/tmp/nodedispatcher-sc12-evidence/baseline-postgres.log`.
+
+This is the master/schema-010 baseline, not a schema-012 proof. Raw logs and JSON receipt are local-only under the evidence root. Generated outputs belong to the isolated checkout; original outputs and app installation were not rebuilt. The separate `npm`-not-on-PATH setup attempt did not execute npm and is not a test failure. Use the command-local pinned PATH for later comparisons. Invalidated by source/test/config/lock/tool changes outside the recorded ancestry/scope; compare the consolidated candidate against this clean base, not against prior app diagnostic counts.
