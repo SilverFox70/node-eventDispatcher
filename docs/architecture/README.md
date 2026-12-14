@@ -13,7 +13,13 @@ The numbered roadmap is merged through S51. Core provides a typed JSON/DAG graph
 
 See [system boundaries](system-boundaries.md), the [decision register](decision-register.md), the [extension merge index](../cursor_plans/fbp-extensions/INDEX.md) and the [roadmap beyond S51](roadmap.md).
 
-## Merged schema-12 consolidation
+## Merged durable equipment candidate
+
+[PR #76](https://github.com/SilverFox70/node-eventDispatcher/pull/76) merged the ED1-r4 / AF1-r2 / ER17-A1 implementation and bounded adoption/restore qualification fix into master at `fd3491fac4a48191a5bc2b6622081a349ab37bf5` on December 14, 2026. Durable is now the unpublished `1.0.0-next.2` / schema13 candidate. It includes reusable per-resource effect ordering, native external execution/finalization, atomic commands and scoped reads, the multipath equipment-request example, a saved-execution graph/actions view and structured human/agent adoption instructions. The external-execution contract remains one external node/delivery in a bounded acyclic graph; business identities, rules and adapter/provider guarantees remain adopter responsibilities.
+
+All five PR CI jobs passed on final head `443c86c4ae41f5712c8b7da3f2c54f9f2d7bcf19`, including the corrected schema13 native adoption/restore qualification. This is an unnumbered product increment; the numbered roadmap remains through S51. It is not package publication or proof of independent human usability. The [T8 acceptance journal](../cursor_plans/AD1-DECIDE-T8-execution.md), [schema qualification fix](../cursor_plans/PR76-adoption-schema-fix-execution.md) and [primary reconciliation](../cursor_plans/PR76-primary-reconciliation-execution.md) retain proof boundaries and unresolved custody losses. CI success does not recover the 129 reports, 114 traces, one raw capture or 21 T8 database states; the unavailable T0 map and never-recorded original T7 startup metadata also remain explicit.
+
+## Historical schema-12 consolidation
 
 [PR #74](https://github.com/SilverFox70/node-eventDispatcher/pull/74) merged the verified schema-12 consolidation and Next fixture 16.4.6 repair into master at `eeed404e2e028f24a8f9813fc4ab950c92ba0117`. Durable is `1.0.0-next.1` / schema 012, with caller-owned PostgreSQL staging, safe prepared abandonment and attributable mismatch settlement. All five hosted CI jobs passed before merge. The numbered roadmap remains through S51; this is the subsequent unnumbered consolidation, not a new numbered slice or package publication.
 
