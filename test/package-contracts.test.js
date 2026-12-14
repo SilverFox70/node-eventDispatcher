@@ -117,3 +117,18 @@ test('cold consumer cache needs only locked tarball bytes, not registry metadata
     c.run(process.execPath, [join(c.fixture, 'node_modules/typescript/bin/tsc'), '--version']);
   } finally { c.dispose(); }
 });
+
+test('packed operator identities execute composed distinct definitions through the public API', () => {
+  const c=installedPackage();
+  try {
+    cpSync(join(__dirname,'operator-identity-fixture.cjs'),join(c.fixture,'named.cjs'));
+    c.run(process.execPath,['--input-type=module','-e',`
+      import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+      import * as api from 'event-driven-design';import {runGraph} from 'event-driven-design/testing';
+      const require=createRequire(import.meta.url),{namedOperators}=require('./named.cjs');
+      const f=namedOperators(api),g=api.compileGraph(f.graph,f.registry);assert.equal(g.ok,true);
+      const result=await runGraph(g.graph,{inputs:{in:[api.packet(2,{jobId:'packed-named',key:'k'})]}});
+      assert.equal(result.terminal.status,'completed');assert.deepEqual(result.outputs.out[0].value,{left:{left:2,right:2},right:{left:2,right:2}});
+    `]);
+  } finally {c.dispose();}
+});

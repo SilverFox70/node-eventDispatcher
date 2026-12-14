@@ -22,12 +22,13 @@ export async function commitRoutingStep(pool: Pool, scope: StepScope, profile: D
   const fingerprint = createHash('sha256').update(submitted).digest('hex');
   return inTransaction(pool, async client => {
     const run = await lockRun(client, scope);
-    const definition = checkPin(profile, run.execution_digest, run.adapter_digest);
+    const definition = checkPin(profile, run.execution_digest, run.adapter_digest, run);
     const { rows: [step] } = await client.query<{
       node_id: string; input_port: string; input_packet_id: string; envelope: string; epoch: number; lease_owner: string;
     }>(`SELECT s.node_id,s.input_port,s.input_packet_id,s.epoch,s.lease_owner,p.envelope FROM nodeflow_durable.steps s
       JOIN nodeflow_durable.step_packets p ON (p.run_id,p.packet_id)=(s.run_id,s.input_packet_id)
       WHERE s.run_id=$1 AND s.step_id=$2 FOR UPDATE OF s`, [scope.runId, stepId]);
+    if (step && definition.external?.nodeId === step.node_id) throw new FlowError('EXTERNAL_EXECUTION_REQUIRED');
     if (!step || step.epoch !== epoch || step.lease_owner !== workerId) throw new FlowError('STALE_CLAIM');
     const { rows: [existing] } = await client.query<{ fingerprint: string; admitted: boolean }>(
       'SELECT fingerprint,admitted FROM nodeflow_durable.routing_commits WHERE step_id=$1', [stepId]);
@@ -64,7 +65,7 @@ export function flushRouting(pool: Pool, scope: StepScope, profile: DurableProfi
     const run = await lockRun(client, scope);
     const remaining = await remainingBudget(client, scope.runId);
     if (run.status !== 'queued' || (remaining !== null && remaining <= 0)) return 0;
-    const definition = checkPin(profile, run.execution_digest, run.adapter_digest);
+    const definition = checkPin(profile, run.execution_digest, run.adapter_digest, run);
     if (definition.waits.size) await expireSignals(client, scope.runId);
     const { rows } = await client.query<PendingRoute>(`
       SELECT c.step_id,s.node_id,s.input_packet_id,c.outputs FROM nodeflow_durable.routing_commits c

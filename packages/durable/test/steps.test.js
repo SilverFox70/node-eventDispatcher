@@ -1,3 +1,5 @@
+import { externalOptions } from './fixtures/external-profile.mjs';
+import { prepareDurableProfile } from '../dist/index.js';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -210,4 +212,18 @@ test('initialization validates scoped run pins and input contracts, and explicit
   const failed = await store.commitStep(scope, profile, { ...command, result: { kind: 'failed', code: 'NODE_TIMEOUT' } });
   assert.equal(failed.failureCode, 'NODE_TIMEOUT');
   assert.deepEqual(await store.sweepReady(scope), []);
+});
+
+
+test('T1 v2 profiles cannot stage or initialize through legacy schema12 paths', async () => {
+  const candidate = externalOptions(), external = prepareDurableProfile(candidate);
+  const jobId = 'v2-refused';
+  await assert.rejects(store.withDurableTransaction('workspace', tx => tx.stage({ jobId, revisionId: 'v2', profilePin: external.pin,
+    inputs: { in: [packet({ workspaceId: 'workspace', requestId: 'r', revision: 1 }, { jobId })] } })), { code: 'PROFILE_INELIGIBLE' });
+  assert.equal((await observer.query('SELECT count(*)::int AS count FROM nodeflow_durable.workflow_runs WHERE job_id=$1', [jobId])).rows[0].count, 0);
+  const scope = await stage('v2-initialize-refused');
+  await assert.rejects(store.initializeSteps(scope, external), { code: 'PROFILE_INELIGIBLE' });
+  await assert.rejects(store.initializeSteps(scope, {}), { code: 'VERSION_UNAVAILABLE' });
+  assert.equal((await observer.query('SELECT count(*)::int AS count FROM nodeflow_durable.steps WHERE run_id=$1', [scope.runId])).rows[0].count, 0);
+  assert.deepEqual(candidate.calls, []);
 });

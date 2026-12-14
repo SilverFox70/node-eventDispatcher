@@ -1,0 +1,16 @@
+{
+  "format": "nodeflow.provider",
+  "version": 1,
+  "provider": "equipment-dispatch-v1",
+  "policyVersion": "policy-v1",
+  "adapterId": "equipment-dispatch-adapter-v1",
+  "requestContractId": "equipment-dispatch-request-v1@1",
+  "resultContractId": "equipment-dispatch-result-v1@1",
+  "timeoutMs": 5000,
+  "evidence": {
+    "mode": "read-only-exact-binding",
+    "absence": "inconclusive",
+    "acceptance": "exact-intent",
+    "terminalSettlement": "forbidden"
+  }
+}

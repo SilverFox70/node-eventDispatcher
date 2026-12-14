@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+const api=await import(pathToFileURL(join(process.env.FBP_NEXT_APP,'lib/equipment/server.ts')));
+const origin='http://127.0.0.1:54321',principal={workspaceId:'w',actorId:'a',capabilities:['view']};
+const config={equipment:{principals:{synthetic:principal}}};
+const request=(method='POST',headers={},body)=>new Request(origin+'/api/equipment/session',{method,headers:{host:'127.0.0.1:54321',origin,...headers},...(body===undefined?{}:{body})});
+const login=()=>api.sessionResponse(request('POST',{authorization:'Bearer synthetic'}));
+delete process.env.FBP_DURABLE_FIXTURE;assert.equal(api.configuration(),undefined);assert.equal(login().status,503);await assert.rejects(api.host(),{code:'VERSION_UNAVAILABLE'});assert.equal((await api.equipmentResponse(request('GET'))).status,503);
+process.env.FBP_DURABLE_FIXTURE=JSON.stringify(config);
+for(const headers of [{authorization:'Bearer unknown'},{},{authorization:'Bearer synthetic',origin:'http://other.invalid'},{authorization:'Bearer synthetic',host:'other.invalid'}])assert.equal(api.sessionResponse(request('POST',headers)).status,headers.origin||headers.host?403:401);
+const response=login();assert.equal(response.status,200);const cookie=response.headers.get('set-cookie').split(';')[0],csrf=(await response.json()).csrf;
+assert.match(response.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);assert.equal(api.sessionResponse(request('GET',{cookie})).status,200);assert.equal(api.session(request('POST',{cookie,'x-equipment-csrf':csrf}),true).principal.actorId,'a');
+assert.throws(()=>api.session(request('POST',{cookie}),true),{code:'FORBIDDEN'});
+assert.throws(()=>api.session(request('GET',{cookie:'equipment-session=absent'})),{code:'UNAUTHENTICATED'});
+config.equipment.principals.synthetic={...principal,capabilities:[]};process.env.FBP_DURABLE_FIXTURE=JSON.stringify(config);assert.deepEqual(api.session(request('GET',{cookie})).principal.capabilities,[]);
+delete config.equipment.principals.synthetic;process.env.FBP_DURABLE_FIXTURE=JSON.stringify(config);assert.throws(()=>api.session(request('GET',{cookie})),{code:'UNAUTHENTICATED'});
+config.equipment.principals.synthetic=principal;process.env.FBP_DURABLE_FIXTURE=JSON.stringify(config);
+const sessions=globalThis.equipmentSessions;for(const saved of sessions.values())saved.expires=0;assert.equal(api.sessionResponse(request('GET',{cookie})).status,401);assert.equal(login().status,200);assert.equal(sessions.size,1,'expired sessions must not exhaust bounded admission');
+while(sessions.size<64)assert.equal(login().status,200);assert.equal(login().status,503);sessions.clear();
+assert.deepEqual(await api.jsonBody(request('POST',{},'{"safe":"✓"}')),{safe:'✓'});
+for(const body of [undefined,'{',new Uint8Array([255]),'x'.repeat(65537)])await assert.rejects(api.jsonBody(request('POST',{},body)),{code:'INVALID_COMMAND'});
+for(const [error,status,code]of [[{code:'RUN_NOT_FOUND'},404,'NOT_FOUND'],[{code:'SQL_SECRET',message:'credential'},503,'UNAVAILABLE'],[null,503,'UNAVAILABLE']]){const r=api.errorResponse(error);assert.equal(r.status,status);assert.deepEqual(await r.json(),{error:{code}});assert.equal(r.headers.get('cache-control'),'no-store');}
+console.log('session expiry/revocation/capacity, bounded UTF-8 bodies and sanitized errors passed');

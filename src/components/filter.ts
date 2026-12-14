@@ -1,3 +1,5 @@
+import { operatorIdentity } from './shared/operator-identity.js';
+import type { OperatorIdentity } from './shared/operator-identity.js';
 import { markRoutingOperator } from './shared/routing-identity.js';
 import { observeFilterResult } from '../runtime/diagnostics/decision-stream.js';
 import { defineComponent } from '../component.js';
@@ -7,10 +9,10 @@ import type { Json } from '../packet.js';
 import { FlowError } from '../errors.js';
 
 /** True forwards the original envelope; false intentionally consumes it. */
-export function filter<T extends Json>(input: Contract<T>, predicate: (value: Readonly<NoInfer<T>>, context: FunctionContext) => boolean | Promise<boolean>) {
+export function filter<T extends Json>(input: Contract<T>, predicate: (value: Readonly<NoInfer<T>>, context: FunctionContext) => boolean | Promise<boolean>, identity?: OperatorIdentity) {
   if (typeof predicate !== 'function') throw new FlowError('INVALID_ARGUMENT');
   return markRoutingOperator(defineComponent({
-    id: 'filter', version: 1, title: 'Filter', description: 'Serial predicate routing', in: { in: input }, out: { out: input },
+    ...operatorIdentity(identity, 'filter'), title: 'Filter', description: 'Serial predicate routing', in: { in: input }, out: { out: input },
     create: () => async ctx => {
       for await (const packet of ctx.inputs.in) {
         const { value, ...metadata } = packet;

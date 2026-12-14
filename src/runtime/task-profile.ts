@@ -16,11 +16,15 @@ import { runFiniteGraph } from './finite.js';
 export type TaskInvocationOptions = Readonly<{ timeoutMs: number; signal?: AbortSignal }>;
 
 /** Prepare bounded single-packet invocations from the same compiled node definitions as streaming runs. */
-export function prepareBoundedTasks(graph: CompiledGraph, operators: ReadonlyMap<string, RoutingOperator> = new Map()) {
+export function prepareBoundedTasks(graph: CompiledGraph, operators: ReadonlyMap<string, RoutingOperator> = new Map(),
+  externalNodeIds: ReadonlySet<string> = new Set()) {
   const { spec, registry, catalog } = getGraphDefinition(graph);
+  const external = new Set(externalNodeIds);
+  for (const id of external) if (!spec.nodes.some(node => node.id === id)) throw new FlowError('PROFILE_INELIGIBLE');
   const tasks = new Map<string, CompiledGraph>();
   const singleAttempts = new Map<string, CompiledGraph>();
   for (const node of spec.nodes) {
+    if (external.has(node.id)) continue;
     const component = registry[node.component]!;
     const operator = operators.get(node.component);
     if (operator ? routingOperator(component) !== operator : !isBoundedFunction(component)) throw new FlowError('PROFILE_INELIGIBLE');
@@ -42,6 +46,7 @@ export function prepareBoundedTasks(graph: CompiledGraph, operators: ReadonlyMap
 
   const invoker = (projections: Map<string, CompiledGraph>) =>
     async (nodeId: string, input: Packet, options: TaskInvocationOptions, port: string) => {
+      if (external.has(nodeId)) throw new FlowError('EXTERNAL_EXECUTION_REQUIRED');
       const task = projections.get(nodeId);
       if (!task) throw new FlowError('UNKNOWN_TASK_NODE');
       let run: NetworkRun;

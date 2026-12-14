@@ -137,3 +137,7 @@ Choose **Open saved draft** in the loopback demo. Changes autosave after a short
 ## Durable workflow inspector
 
 The optional editor exports `DurableRunInspector`. The host supplies an authorized progress endpoint and optional graph origin map. It renders persisted run state separately from connection health and refreshes on reconnect. Cancel, approve and resolve go through separately authorized server commands. The packaged acceptance fixture provides configured runs and a disposable PostgreSQL database. For a standalone workflow to try locally, see the [approval demo](../examples/durable/README.md) and [operations runbook](runbooks/operate-durable-host.md).
+
+## Equipment adoption paths
+
+The [equipment entry](../examples/durable/equipment/README.md), [shared human/agent instructions](../examples/durable/equipment/adoption/starter/INSTRUCTIONS.md), [walkthrough](../examples/durable/equipment/adoption/WALKTHROUGH.md) and [recovery guide](../examples/durable/equipment/adoption/RECOVERY.md) cover the local schema13/next.2 demo. `/equipment` displays saved graph/run state and authorized actions using its server-configured principal/session/CSRF boundary. It does not start workers or confirm business results automatically. Offline validation is not runtime authority; the walkthrough uses a fresh packed CLI/host fixture, not a new UI or the full T8 acceptance campaign.

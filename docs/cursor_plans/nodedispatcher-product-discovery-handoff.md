@@ -1,5 +1,61 @@
 # NodeDispatcher product discovery — handoff
 
+Prepared next path: [fresh-agent adoption handoff](nodedispatcher-agent-adoption-handoff.md) supplies separate participant/facilitator prompts and two verified starter copies. No agent run or runtime session has begun; all prior evidence and archives remain retained.
+
+Final readiness review: [kit/live custody review](nodedispatcher-durable-adoption-final-custody-review.md) passes with no additional actionable finding. Next: select the independent developer and agree session protocol; actual session remains unstarted. All kits, 2919 evidence and archives retained.
+
+Latest local evidence: [revision-3 live PostgreSQL rehearsal](nodedispatcher-durable-adoption-session-kit-live-rehearsal.md) passed native restore and guarded cleanup of new fixtures; 4 databases/4 roles/38 tables matched. Initial failures are retained. Participant session remains unstarted; kits, 2919 evidence and all archives preserved.
+
+Latest local review: [revision-3 kit review](nodedispatcher-durable-adoption-session-kit-r3-review.md) found no additional actionable gap; 47 toolkit checks and all 907 archive members passed. Participant session remains pending; kits, 2919 evidence and all archives preserved.
+
+Current preparation: [revision-3 receipt fix](nodedispatcher-durable-adoption-session-kit-receipt-fix.md) closes RK1 with verified reservation/progress/failure handling. Both earlier kits, 2919 evidence and all archives remain preserved; participant session pending.
+
+Latest local review: [revision-2 kit review](nodedispatcher-durable-adoption-session-kit-r2-review.md) found one cleanup-receipt ordering gap. Both kits, 2919 evidence and all archives remain unchanged; no participant session started.
+
+Current local participant preparation: [kit revision 2](nodedispatcher-durable-adoption-session-kit-fixes.md) closes the four review gaps with verified task/reading/custody checks. Original kit, 2919 evidence and all archives remain preserved; participant session is pending.
+
+## Participant kit review — December 3, 2026
+
+The [final local review](nodedispatcher-durable-adoption-session-kit-review.md) found four P2 task/protocol/custody gaps to address before a measured trial. Readiness type/lint/unit checks remain valid, but do not resolve the rule-change contract, diagnostic cues, restricted reading or session-closeout path. Original kit/archives/2919 evidence remain preserved; no participant, services, fixes, commit, push or publication.
+
+
+## Independent exercise kit prepared — December 3, 2026
+
+The user selected **participant later**. The [local session kit](nodedispatcher-durable-adoption-session-kit.md) contains a source-only participant workspace with two typed missing admission bodies, exact packages, unchanged tests, a clean preparation index, separate facilitator protocol/reference materials and blank observation records. Readiness type/lint and six DB-free unit checks pass; both admissions still intentionally reject. No participant, measurements, runtime services or trial outcomes exist. The byte-verified local master archive and preservation receipt retain all earlier archives/2919 evidence. Everything stays local; no commit, push, publication or Notion update.
+
+
+## Full consumer restore accepted — December 3, 2026
+
+The user-approved [AD1 restore exercise](nodedispatcher-durable-adoption-restore-execution.md) restored the retained SQL/artifacts on fresh owned PostgreSQL, preserving exact consumer identities and provider evidence. Eight real restore cases passed across NodeDispatcher/plain subjects; no ambiguous resend, stale confirmation overwrite, binding substitution or invented prepared retry. Both attempt states and the corrected observer failure are preserved in a byte-verified new recovery archive. Both owned instances were cleaned/stopped after backup verification; earlier archives and 2919 evidence remain unchanged. No commit/push/publication or another app. The independent developer exercise remains proposed and unrun.
+
+
+## Local checkpoint authorization — December 3, 2026
+
+The user approved the [local consumer checkpoint](nodedispatcher-durable-adoption-checkpoint-execution.md). It captures the unchanged verified consumer and relevant documents on the existing candidate branch, with exact-source proof reused and fresh source-only export checks. Commit identity and final preservation are retained in the local receipt; this is not merge/publication, restore acceptance or an independent trial. Earlier uncommitted/proposed statements below describe their recorded phase.
+
+
+## Review fixes update — December 3, 2026
+
+[AD1-FIX-r1](nodedispatcher-durable-adoption-fixes-execution.md) addresses all five reproduced review findings in a separate local candidate at `/private/tmp/nodedispatcher-ad1-fixes-jj23una2/source/fixtures/durable-adoption-consumer/`: exact response/intent validation, per-resource ordering before claims, per-job refusal isolation and plain live/expired status parity. A reader-send guard is also included. Sixty unique checks across the full run and targeted supplements, strict type/lint and the documented per-file coverage assessment pass. The original candidate, review reproductions, all archives and 2919 evidence remain preserved. The new journal/closeout own recovery and resource disposition. Independent usability remains unverified; no commit, push or publication. Earlier sections below retain their historical state.
+
+
+## Final review update — December 3, 2026
+
+[AD1 final review](nodedispatcher-durable-adoption-review.md) found five reproducible consumer/TypeScript-comparison gaps after the earlier accepted scenarios. Fix host isolation/resource ordering, response validation and plain admission/status parity before treating the exercise as complete or proceeding to comparative usability claims. This is a bounded consumer follow-up recommendation, not a library feature or permanent audience decision. Original candidate/evidence/archives are preserved; no fixes, commits, pushes or publications were made during review.
+
+## Local execution update — December 3, 2026
+
+The user approved execution of AD1-IMP-r1. The [local execution journal](nodedispatcher-durable-adoption-execution.md) records the completed neutral consumer and matched TypeScript subject, 42 passing checks, final coverage interpretation, verified recovery archives, resource cleanup and preservation receipt. Code remains in `/private/tmp/nodedispatcher-ad1-ul1537as/source/fixtures/durable-adoption-consumer/`; primary runtime source is unchanged. Independent usability/value remains unverified. No commit, push or publication. The proposal text below preserves its planning-time authority and rationale; the journal owns current execution status.
+
+
+## Concrete neutral-consumer plan — December 3, 2026
+
+The user requested detailed implementation planning, preserving 2919/all archives and keeping the app unstarted. [AD1-IMP-r1](nodedispatcher-durable-adoption-implementation-plan.md) completes AD1 P1: proposed consumer schema/identity/errors, a one-node public-package host, catalog-based restart discovery, exact provider evidence, terminal-metadata confirmation, matched TypeScript scope, bounded T0–T8 tasks, A01–A08 process/DB assertions and future commands. The prepare-before-locator crash is explicitly diagnosed/held under the existing claim budget; no new retry entitlement is invented. Normal provider success still requires step settlement before app confirmation. The next step is review of that plan, not app execution. No consumer directory, install, build, service or worktree was created. Preservation/check details are in `coverage/nodedispatcher-ad1-implementation-planning-20261203.json`; independent usability and all new runtime assertions remain unverified.
+
+## Next discovery exercise — December 3, 2026
+
+After PR #75, primary master is `04c340d961ec8042b1fe4ff7d723ae6deb79377c`. The user requested planning the adoption of one durable obligation and chose a **small neutral consumer, after separate approval**. [AD1-r1](nodedispatcher-durable-adoption-discovery-plan.md) is the current review artifact: one synthetic shipment update, controlled provider recovery, explicit app-owned discovery/confirmation, a fair TypeScript subject and a measured developer journey. No consumer code, worktree, build, install, database, app or provider was started. Independent usability remains unverified; the original 2919 evidence and all archives remain untouched. The earlier schema-010 fixture proposal below is superseded history.
+
 ## Current primary checkout — December 3, 2026
 
 The primary checkout is now on merged master `eeed404e2e028f24a8f9813fc4ab950c92ba0117` after PR #74 and all five successful hosted CI jobs. The [reconciliation receipt](nodedispatcher-primary-reconciliation-execution.md) records the verified backup of original uncommitted documents and remaining local-only work. No new commit or push was made during reconciliation.

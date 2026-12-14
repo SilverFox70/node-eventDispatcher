@@ -1,0 +1,324 @@
+{
+  "format": "nodeflow.adoption-scenarios",
+  "version": 2,
+  "cases": [
+    {
+      "id": "automatic-boundary",
+      "fixtureId": "equipment-auto-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Admit the named request, execute the native graph and confirm the immutable result.",
+      "inputs": {
+        "jobId": "auto-job",
+        "requestId": "request-a",
+        "expectedRevision": 1,
+        "sku": "starter-kit",
+        "units": 2,
+        "zone": "north"
+      },
+      "expected": {
+        "businessOutcome": "confirmed",
+        "providerRequests": 1,
+        "providerEffects": 1,
+        "confirmedRevision": 2,
+        "effectOrder": [
+          {
+            "requestId": "request-a",
+            "revisions": [
+              2
+            ]
+          }
+        ],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "reviewed-order",
+      "fixtureId": "equipment-reviewed-order-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "T5 runtime recipe: retain older review, admit newer work, verify blocked, approve older then confirm current.",
+      "inputs": {
+        "requestId": "request-b",
+        "jobIds": [
+          "review-old",
+          "review-new"
+        ],
+        "expectedRevision": 1,
+        "firstUnits": 3,
+        "secondUnits": 2,
+        "zone": "north",
+        "firstDecision": "approve"
+      },
+      "expected": {
+        "businessOutcome": "confirmed",
+        "providerRequests": 2,
+        "providerEffects": 2,
+        "confirmedRevision": 3,
+        "effectOrder": [
+          {
+            "requestId": "request-b",
+            "revisions": [
+              2,
+              3
+            ]
+          }
+        ],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "policy-reject",
+      "fixtureId": "equipment-policy-reject-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered policy-reject recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "jobId": "policy-reject-job",
+        "requestId": "policy-reject-request",
+        "expectedRevision": 1,
+        "sku": "restricted-kit",
+        "units": 1,
+        "zone": "north"
+      },
+      "expected": {
+        "businessOutcome": "rejected",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "stock-reject",
+      "fixtureId": "equipment-stock-reject-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered stock-reject recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "jobId": "stock-reject-job",
+        "requestId": "stock-reject-request",
+        "expectedRevision": 1,
+        "sku": "starter-kit",
+        "units": 7,
+        "zone": "north"
+      },
+      "expected": {
+        "businessOutcome": "rejected",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "capacity-reject",
+      "fixtureId": "equipment-capacity-reject-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered capacity-reject recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "jobId": "capacity-reject-job",
+        "requestId": "capacity-reject-request",
+        "expectedRevision": 1,
+        "sku": "starter-kit",
+        "units": 2,
+        "zone": "south"
+      },
+      "expected": {
+        "businessOutcome": "rejected",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "review-approve",
+      "fixtureId": "equipment-review-approve-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered review-approve recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "command": {
+          "jobId": "review-approve-job",
+          "requestId": "review-approve-request",
+          "expectedRevision": 1,
+          "sku": "starter-kit",
+          "units": 3,
+          "zone": "north"
+        },
+        "decision": {
+          "decision": "approve"
+        }
+      },
+      "expected": {
+        "businessOutcome": "confirmed",
+        "providerRequests": 1,
+        "providerEffects": 1,
+        "confirmedRevision": 2,
+        "effectOrder": [
+          {
+            "requestId": "review-approve-request",
+            "revisions": [
+              2
+            ]
+          }
+        ],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "review-decline",
+      "fixtureId": "equipment-review-decline-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered review-decline recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "command": {
+          "jobId": "review-decline-job",
+          "requestId": "review-decline-request",
+          "expectedRevision": 1,
+          "sku": "starter-kit",
+          "units": 3,
+          "zone": "north"
+        },
+        "decision": {
+          "decision": "decline"
+        }
+      },
+      "expected": {
+        "businessOutcome": "declined",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "invalid",
+      "fixtureId": "equipment-invalid-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered invalid recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "jobId": "invalid-job",
+        "requestId": "invalid-request",
+        "expectedRevision": 1,
+        "sku": "starter-kit",
+        "units": 0,
+        "zone": "north"
+      },
+      "expected": {
+        "businessOutcome": "stopped",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    },
+    {
+      "id": "forbidden",
+      "fixtureId": "equipment-forbidden-v1",
+      "ruleIds": [
+        "policy",
+        "stock",
+        "capacity"
+      ],
+      "procedure": "Execute the registered forbidden recipe; compare retained result and actual provider observations.",
+      "inputs": {
+        "command": {
+          "jobId": "forbidden-job",
+          "requestId": "forbidden-request",
+          "expectedRevision": 1,
+          "sku": "starter-kit",
+          "units": 2,
+          "zone": "north"
+        },
+        "principal": "viewer"
+      },
+      "expected": {
+        "businessOutcome": "stopped",
+        "providerRequests": 0,
+        "providerEffects": 0,
+        "confirmedRevision": null,
+        "effectOrder": [],
+        "forbiddenEffects": [
+          "unlisted-provider-effect",
+          "resend-after-possible-permit",
+          "postterminal-output",
+          "stale-confirmation"
+        ]
+      }
+    }
+  ]
+}

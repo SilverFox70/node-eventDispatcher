@@ -126,3 +126,20 @@ test('durable wait definition is branded, named and reserved for the durable hos
   const inMemory = await runGraph(result.graph, { timeoutMs: 1000, inputs: { in: [packet(1)] } });
   assert.equal(inMemory.terminal.status, 'failed');
 });
+
+test('explicit external node exclusions never enter a bounded side-effect-capable handler', async () => {
+  const { defineFunction } = require('../dist/cjs');
+  let calls = 0;
+  const component = defineFunction({ ...fields, input: numeric, output: numeric, handler: value => { calls++; return value; } });
+  const graph = compiled(component);
+  const ids = new Set(['node']);
+  const excluded = prepareBoundedTasks(graph, new Map(), ids);
+  ids.clear();
+  assert.equal(excluded.spec.nodes[0].id, 'node');
+  assert.equal(excluded.catalog.components[0].id, 'profile');
+  for (const invoke of [excluded.invoke, excluded.invokeOnce, excluded.invokeDelivery]) {
+    await assert.rejects(invoke('node', packet(2), { timeoutMs: 1000 }, 'in'), { code: 'EXTERNAL_EXECUTION_REQUIRED' });
+  }
+  assert.equal(calls, 0);
+  assert.throws(() => prepareBoundedTasks(graph, new Map(), new Set(['missing'])), { code: 'PROFILE_INELIGIBLE' });
+});

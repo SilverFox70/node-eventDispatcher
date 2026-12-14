@@ -18,6 +18,8 @@ NodeDispatcher is a typed flow-based programming library with optional editor, a
 
 ## Commands and phase awareness
 
+**Realberry protection:** Realberry must remain untouched by NodeDispatcher work. Do not access or operate its repositories, files, databases, containers, services, dependencies or configuration. Scope work to NodeDispatcher and explicitly owned disposable fixtures; stop any action whose isolation is uncertain. Follow the [protection rule](docs/agent-rules/scope-and-handoff.md#realberry-protection) and [verification isolation procedure](docs/runbooks/verify-and-publish.md#verify-isolation-before-running-commands) before running commands with side effects.
+
 Read package.json and the [development guide](docs/DEVELOPMENT_GUIDELINES.md) before running commands. `npm test` builds and runs the core tests. `npm run main` runs an offline example. `npm run test:next` and `npm run test:postgres` require disposable PostgreSQL. The manual `npm run demo:next` can start without it.
 
 The guidance integrity check is available independently:

@@ -4,6 +4,8 @@ S39–S51 delivered the optional PostgreSQL host with the `pg` adapter. The [ope
 
 [RC1](contracts/recovery-boundaries.md) is the S20 canonical recovery/effect-boundary refinement; [PK1](contracts/packages-and-storage.md) selects adapters/package identities. Exact SQL/operator schema is still blocked on named future preflight artifacts.
 
+Subsequent unimplemented amendment proposal: [ED1-r1](../nodedispatcher-durable-demo-execution-contract.md) and [AD1-DECIDE proof plan](../AD1-DECIDE-plan.md) define the bounded native routed-external profile, schema13/order and worker/finalization changes for review. This link does not modify the delivered v1 contract or numbered slice/condition history. No implementation is released.
+
 ## Eligible execution, not serialized JavaScript
 
 Durable profile v1 accepts JSON/DAG graphs composed of registered bounded function tasks and supported versioned operator adapters. Reject arbitrary captured streaming processes/async iterators without an explicit state adapter before side effects. Persist only declared JSON state/outcomes; never promises, iterators, closures, sockets or injected services.

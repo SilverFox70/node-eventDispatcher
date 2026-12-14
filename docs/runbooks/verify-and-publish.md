@@ -1,5 +1,17 @@
 # Verify, hand off and publish
 
+## Verify isolation before running commands
+
+Apply the canonical [Realberry protection rule](../agent-rules/scope-and-handoff.md#realberry-protection). Perform this preflight using only NodeDispatcher paths, manifests and configuration; do not inspect or contact Realberry to establish safety.
+
+1. Confirm the selected NodeDispatcher checkout, resolved working directory, authorized task and exact command. Read the package script and relevant helpers for writes, child processes and cleanup, rather than assuming a test is read-only.
+2. Identify every output, coverage/report directory, temporary root, dependency-install target and cache path. Reserve a new owned location. A command that clears or regenerates fixed report paths must run in an isolated NodeDispatcher copy with separate output/cache paths, preserving the primary checkout's historical evidence. Documentation-only work uses the read-only guidance checker and scoped diff checks; it does not start runtime suites.
+3. For runtime checks, verify the exact database URL target, container ID/ownership labels, volumes/mounts, service port and process ownership against the newly owned NodeDispatcher fixture manifest. Check relevant inherited environment settings without printing secrets. Do not inherit another application's credentials, connection targets or services. Shared, default or uncertain targets fail this preflight.
+4. Stop or clean up only exact resources recorded as owned by this run, subject to the user's cleanup authorization and backup requirements. Never use broad prune/reset/stop commands, change global machine configuration or restart shared infrastructure. If isolation is uncertain, choose an isolated alternative or stop the affected action and report it.
+5. Compare the recorded protected evidence inventory after verification. Keep original hashes and receipts unchanged; retain new results separately. A mismatch is a preservation failure, even if runtime tests pass. Report the verified scope and any unresolved custody issue independently from test success. Do not claim that documentation alone provides an operating-system enforcement boundary.
+
+For example, a documentation link check within NodeDispatcher is within scope. A proposed test using an unowned database, or a Docker-wide prune intended to free space, must stop at preflight; neither authorizes inspecting or changing Realberry.
+
 ## Select checks for the delivered phase
 
 Inspect package.json/config and the [development guide](../DEVELOPMENT_GUIDELINES.md). Core build, test, lint and coverage run without PostgreSQL. The packaged Next acceptance, durable integration and native adoption drill use disposable PostgreSQL. Documentation verification uses `node scripts/check-agent-guidance.mjs`. Match each check to the changed boundary and report its actual result.
