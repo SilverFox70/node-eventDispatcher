@@ -12,6 +12,8 @@ const { installWorkspace } = require('./durable-adoption/workspace.cjs');
 
 const adminUrl = process.env.FBP_POSTGRES_TEST_URL;
 assert(adminUrl, 'Set FBP_POSTGRES_TEST_URL to a disposable PostgreSQL service');
+// Keep the supported version explicit so migration bumps require restore qualification.
+const supportedSchemaVersion = 13;
 
 function node(database, entry, args = []) {
   return spawnSync(process.execPath, [entry, ...args], { encoding: 'utf8', timeout: 15000,
@@ -103,7 +105,7 @@ async function main() {
     const seeded = await seedCurrent(observer, source);
     const history = await retained(observer);
     execute(source, migrate);
-    assert.equal((await observer.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, 12);
+    assert.equal((await observer.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, supportedSchemaVersion);
     assert.equal(await retained(observer), history);
     await assertRetention(observer);
     assert.equal(await retained(observer), history);
@@ -113,12 +115,17 @@ async function main() {
     assert.throws(() => restore(restored, archive), /BACKUP_UNAVAILABLE/);
     backup(source, archive);
     restore(restored, archive);
+    assert.equal((await target.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, supportedSchemaVersion);
     assert.equal(await retained(target), history);
     await assertRetention(target);
     await verifyMissingEvidence(restored, seeded.uncertain);
-    await target.query('UPDATE nodeflow_durable.schema_version SET version=13');
+    const beforeRefusal = await retained(target);
+    const unsupportedSchemaVersion = supportedSchemaVersion + 1;
+    await target.query('UPDATE nodeflow_durable.schema_version SET version=$1', [unsupportedSchemaVersion]);
     refuse(restored, migrate, [], /UNSUPPORTED_DURABLE_SCHEMA/);
-    await target.query('UPDATE nodeflow_durable.schema_version SET version=12');
+    assert.equal((await target.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, unsupportedSchemaVersion);
+    assert.equal(await retained(target), beforeRefusal);
+    await target.query('UPDATE nodeflow_durable.schema_version SET version=$1', [supportedSchemaVersion]);
 
     const runId = seeded.approval.runId;
     const complete = json(restored, cli, ['approve', runId]);
@@ -133,6 +140,7 @@ async function main() {
 
     const { database: fresh, observer: freshObserver } = await createDatabase();
     execute(fresh, migrate);
+    assert.equal((await freshObserver.query('SELECT version FROM nodeflow_durable.schema_version')).rows[0].version, supportedSchemaVersion);
     await freshObserver.query(readFileSync(join(packed.fixture, 'approval/schema.sql'), 'utf8'));
     const packedRun = json(fresh, cli, ['stage', 'fresh-packed']);
     assertResumed(json(fresh, cli, ['approve', packedRun.runId]), packedRun, 'fresh-packed');
