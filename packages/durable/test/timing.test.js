@@ -89,10 +89,10 @@ test('database not-before, timing validation, and deadline guard bound execution
   for (const maxRetries of [-1, 6]) {
     assert.throws(() => stepProfile({ retry: { maxRetries } }), { code: 'PROFILE_INELIGIBLE' });
   }
-  for (const overrides of [{ taskTimeoutMs: 101 }, { retry: { maxRetries: 1, delayMs: 100 } },
-    { retry: { maxRetries: 1, settleTimeoutMs: 101 } }]) {
+  for (const overrides of [{ taskTimeoutMs: 120001 }, { retry: { maxRetries: 1, delayMs: 120000 } },
+    { retry: { maxRetries: 1, settleTimeoutMs: 120001 } }]) {
     const tooLong = stepProfile(overrides);
-    const scope = await stage('invalid-' + randomUUID(), tooLong, { timeoutMs: 100 });
+    const scope = await stage('invalid-' + randomUUID(), tooLong, { timeoutMs: 120000 });
     await assert.rejects(store.initializeSteps(scope, tooLong), { code: 'INVALID_TIMEOUT_POLICY' });
     await assert.rejects(store.claimSteps(scope, tooLong, options), { code: 'INVALID_TIMEOUT_POLICY' });
   }

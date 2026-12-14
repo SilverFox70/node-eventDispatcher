@@ -81,3 +81,7 @@ const run = startNetwork(compiled.graph);
 ```
 
 This prints completed and `[4, 4]`: the filter drops2, and broadcast produces two independent children carrying4. The merge forwards both children; it does not execute the same packet twice.
+
+### Distinct operator definitions
+
+`broadcast`, `filter` and `merge` accept an optional final `{id, version}` argument. `joinByKey` accepts the same metadata under `options.identity`. Use a distinct identity for different port contracts, predicates or join products that must coexist in one registry. Graph node IDs name instances; component identities name reusable definitions. For example, `broadcast(request, ['policy','stock','capacity'], {id:'request-checks',version:1})` and `broadcast(context, ['context','trigger'], {id:'review-context',version:1})` can coexist without registry aliases. Omitting identity keeps the original default names/version. Identity metadata grants no different routing, execution or purity permissions.

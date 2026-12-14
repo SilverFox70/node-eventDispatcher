@@ -194,3 +194,7 @@ export function GraphEditor({ catalog, initialNodes = [], initialGraph, initialL
 
 export { DurableRunInspector } from './durable/progress.js';
 export type { DurableRunInspectorProps } from './durable/progress.js';
+export { EquipmentInspector } from './durable/equipment.js';
+export type { EquipmentInspectorProps } from './durable/equipment.js';
+export { equipmentCommand } from './durable/equipment-types.js';
+export type { EquipmentView,EquipmentNodeDetail,EquipmentCommandTarget,EquipmentCommand,EquipmentCommandReceipt } from './durable/equipment-types.js';

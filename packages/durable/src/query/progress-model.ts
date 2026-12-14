@@ -11,7 +11,7 @@ export type ProgressStep = Readonly<{
   stepId: string; nodeId: string; attempts: number; maxClaims: number;
   stage: 'ready' | 'running' | 'retry-held' | 'retry-delayed' | 'routing' | 'waiting' | 'uncertain' | 'failed' | 'completed';
   failureCode: string | null;
-  wait: Readonly<{ signalName: string; revision: number; state: 'waiting' | 'consumed' | 'closed' }> | null;
+  wait: Readonly<{ signalName: string; generation: string; revision: number; state: 'waiting' | 'consumed' | 'closed' }> | null;
   operation: Readonly<{ operationId: string; revision: number; state: string }> | null;
 }>;
 
@@ -27,7 +27,7 @@ export function lifecycleRevision(runId: string, status: RunStatus, terminalAt: 
 
 export type RunProgress = Readonly<{
   runId: string; jobId: string; status: RunStatus; revisionId: string;
-  executionDigest: string; adapterDigest: string; deadlineAt: string | null;
+  executionDigest: string; adapterDigest: string; profileVersion: 1 | 2; effectDigest: string | null; deadlineAt: string | null;
   notBefore: string | null; terminalAt: string | null; failureCode: string | null;
   lifecycleRevision: string; readVersion: string; nextCursor: string | null;
   steps: readonly ProgressStep[];

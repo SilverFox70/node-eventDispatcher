@@ -1,6 +1,25 @@
 # NodeDispatcher product discovery after IAW-2919
 
+## Local checkpoint authorization — December 3, 2026
+
+The user approved the [local consumer checkpoint](nodedispatcher-durable-adoption-checkpoint-execution.md). It captures the unchanged verified consumer and relevant documents on the existing candidate branch, with exact-source proof reused and fresh source-only export checks. Commit identity and final preservation are retained in the local receipt; this is not merge/publication, restore acceptance or an independent trial. Earlier uncommitted/proposed statements below describe their recorded phase.
+
+
+## Review fixes update — December 3, 2026
+
+[AD1-FIX-r1](nodedispatcher-durable-adoption-fixes-execution.md) addresses all five reproduced review findings in a separate local candidate at `/private/tmp/nodedispatcher-ad1-fixes-jj23una2/source/fixtures/durable-adoption-consumer/`: exact response/intent validation, per-resource ordering before claims, per-job refusal isolation and plain live/expired status parity. A reader-send guard is also included. Sixty unique checks across the full run and targeted supplements, strict type/lint and the documented per-file coverage assessment pass. The original candidate, review reproductions, all archives and 2919 evidence remain preserved. The new journal/closeout own recovery and resource disposition. Independent usability remains unverified; no commit, push or publication. Earlier sections below retain their historical state.
+
+
+## Local execution update — December 3, 2026
+
+The user approved execution of AD1-IMP-r1. The [local execution journal](nodedispatcher-durable-adoption-execution.md) records the completed neutral consumer and matched TypeScript subject, 42 passing checks, final coverage interpretation, verified recovery archives, resource cleanup and preservation receipt. Code remains in `/private/tmp/nodedispatcher-ad1-ul1537as/source/fixtures/durable-adoption-consumer/`; primary runtime source is unchanged. Independent usability/value remains unverified. No commit, push or publication. The proposal text below preserves its planning-time authority and rationale; the journal owns current execution status.
+
+
 December 2–3, 2026. Revision PD-r2, status reconciled after execution: SC12-r1 T0–T6 completed, verified and merged via PR #74. The next adoption exercise remains separately scoped and unstarted. No packages published.
+
+Current next exercise, planned December 3: [AD1-r1](nodedispatcher-durable-adoption-discovery-plan.md). The user chose a small neutral consumer **after separate approval**. This scopes adoption of one durable obligation and a fair comparison; no application implementation or effectful experiment starts from this planning request.
+
+Detailed planning is now in [AD1-IMP-r1](nodedispatcher-durable-adoption-implementation-plan.md): consumer contracts, exact public handoffs, bounded tasks, safety cases and future local commands. P1 planning is complete; implementation, runtime proof and participant sessions remain unstarted and require separate execution approval.
 
 ## Purpose and desired outcome
 
@@ -61,7 +80,7 @@ Possible outcomes include “already supported,” “documentation/example gap,
 
 ## Discovery sequence and deliverables
 
-D1–D3 have an initial source-backed findings/journey/ranking set. The current D4 deliverable is SC12-r1, replacing the earlier app-first proposal. Before any second application:
+D1–D3 have an initial source-backed findings/journey/ranking set. SC12-r1 fulfilled the earlier consolidation-first D4 deliverable and is now verified and merged. AD1-r1 is the single current next discovery proposal. The consolidation sequence below is retained as completed history; its final adoption-scoping step is now this planning exercise:
 
 1. Review the concrete consolidation contract and bounded tasks.
 2. When execution is authorized, consolidate the three reusable capabilities and current internal consumers.
@@ -94,7 +113,7 @@ Deliverable: approximately three to five ranked opportunities, with alternatives
 
 Write at most one next feature plan after the evidence supports it. State the user problem and before/after behavior, sole execution/effect owner, public/private/package boundaries, inputs/outputs/errors, compatibility/migrations, excluded scope, cohesive modules and acceptance conditions. Define proof at the real consumer boundary, including forbidden effects and recovery where relevant. Reuse existing tests/receipts when valid. Identify predecessor and affected consumers without preassigning S52 or editing historical manifests.
 
-Deliverable: discovery findings, prioritized recommendation, and the single immediate [schema-12 consolidation plan](nodedispatcher-schema12-consolidation-plan.md), ready for user review. The later application is a learning direction, not a second executable plan. Discovery completion does not authorize implementing or publishing that proposal.
+Deliverable progression: the [schema-12 consolidation plan](nodedispatcher-schema12-consolidation-plan.md) is completed; [AD1-r1](nodedispatcher-durable-adoption-discovery-plan.md) owns the learning proposal and [AD1-IMP-r1](nodedispatcher-durable-adoption-implementation-plan.md) is its concrete implementation review artifact. These documents do not authorize consumer implementation or publication.
 
 ## Checks and stopping criteria
 

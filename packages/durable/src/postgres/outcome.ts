@@ -22,7 +22,7 @@ export function commitStep(pool: Pool, scope: StepScope, profile: DurableProfile
   const { stepId, epoch, workerId, commitKey, result } = readCommit(command);
   scope = checkScope(scope, stepId);
   return inTransaction(pool, async client => {
-    await lockRun(client, scope, 'STEP_NOT_FOUND');
+    const run = await lockRun(client, scope, 'STEP_NOT_FOUND');
     const { rows: [step] } = await client.query<{
       node_id: string; epoch: number; lease_owner: string | null; execution_digest: string; adapter_digest: string; envelope: string;
     }>(`SELECT s.node_id, s.epoch, s.lease_owner, r.execution_digest, r.adapter_digest, p.envelope
@@ -33,7 +33,8 @@ export function commitStep(pool: Pool, scope: StepScope, profile: DurableProfile
     [scope.workspaceId, scope.runId, stepId]);
     if (!step) throw new FlowError('STEP_NOT_FOUND');
     if (step.epoch !== epoch || step.lease_owner !== workerId) throw new FlowError('STALE_CLAIM');
-    const definition = checkPin(profile, step.execution_digest, step.adapter_digest);
+    const definition = checkPin(profile, step.execution_digest, step.adapter_digest, run);
+    if (definition.external?.nodeId === step.node_id) throw new FlowError('EXTERNAL_EXECUTION_REQUIRED');
     if (profile.routed && result.kind === 'computed') throw new FlowError('INVALID_DELIVERY');
     const input = admitPacket(JSON.parse(step.envelope));
     const outcome = interpretResult(definition, step.node_id, input, result);

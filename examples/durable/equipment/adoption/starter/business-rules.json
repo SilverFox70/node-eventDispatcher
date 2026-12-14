@@ -1,0 +1,43 @@
+{
+  "format": "nodeflow.business-rules",
+  "version": 1,
+  "policyId": "policy-v1",
+  "ruleSetId": "equipment-checks-v1",
+  "parameters": {
+    "automaticUnitsMax": 2,
+    "deniedSkus": [
+      "restricted-kit"
+    ],
+    "rejectionPrecedence": [
+      "policy",
+      "stock",
+      "capacity"
+    ]
+  },
+  "examples": [
+    {
+      "id": "boundary-auto",
+      "sku": "starter-kit",
+      "units": 2,
+      "availableUnits": 6,
+      "deliveryCapacity": 6,
+      "expected": "automatic"
+    },
+    {
+      "id": "boundary-review",
+      "sku": "starter-kit",
+      "units": 3,
+      "availableUnits": 6,
+      "deliveryCapacity": 6,
+      "expected": "review"
+    },
+    {
+      "id": "precedence",
+      "sku": "restricted-kit",
+      "units": 7,
+      "availableUnits": 6,
+      "deliveryCapacity": 6,
+      "expected": "policy-denied"
+    }
+  ]
+}

@@ -1,0 +1,550 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "fork",
+      "component": "broadcast@1"
+    },
+    {
+      "id": "policy",
+      "component": "equipment.policy@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "stock",
+      "component": "equipment.stock@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "capacity",
+      "component": "equipment.capacity@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "checks",
+      "component": "join-by-key@1"
+    },
+    {
+      "id": "classify",
+      "component": "equipment.classify@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "routes",
+      "component": "equipment.routes@1"
+    },
+    {
+      "id": "automatic-only",
+      "component": "equipment.automatic-only@1"
+    },
+    {
+      "id": "rejected-only",
+      "component": "equipment.rejected-only@1"
+    },
+    {
+      "id": "review-only",
+      "component": "equipment.review-only@1"
+    },
+    {
+      "id": "automatic",
+      "component": "equipment.automatic@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "reject",
+      "component": "equipment.reject@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "context",
+      "component": "equipment.context@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "review-fork",
+      "component": "equipment.review-fork@1"
+    },
+    {
+      "id": "review",
+      "component": "durable-wait@1"
+    },
+    {
+      "id": "review-context",
+      "component": "equipment.review-join@1"
+    },
+    {
+      "id": "decisions",
+      "component": "equipment.decisions@1"
+    },
+    {
+      "id": "approve-only",
+      "component": "equipment.approve-only@1"
+    },
+    {
+      "id": "decline-only",
+      "component": "equipment.decline-only@1"
+    },
+    {
+      "id": "approve",
+      "component": "equipment.approve@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "decline",
+      "component": "equipment.decline@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "accepted",
+      "component": "equipment.accepted@1"
+    },
+    {
+      "id": "dispatch",
+      "component": "equipment.dispatch@1",
+      "taskTimeoutMs": 5000
+    },
+    {
+      "id": "summarize",
+      "component": "equipment.summarize@1",
+      "taskTimeoutMs": 1000,
+      "retry": {
+        "maxRetries": 1,
+        "codes": [
+          "NODE_TIMEOUT"
+        ],
+        "delayMs": 0,
+        "idempotent": true,
+        "settleTimeoutMs": 250
+      }
+    },
+    {
+      "id": "result",
+      "component": "equipment.results@1"
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "fork",
+        "port": "policy"
+      },
+      "to": {
+        "node": "policy",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "policy",
+        "port": "out"
+      },
+      "to": {
+        "node": "checks",
+        "port": "policy"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "fork",
+        "port": "stock"
+      },
+      "to": {
+        "node": "stock",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "stock",
+        "port": "out"
+      },
+      "to": {
+        "node": "checks",
+        "port": "stock"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "fork",
+        "port": "capacity"
+      },
+      "to": {
+        "node": "capacity",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "capacity",
+        "port": "out"
+      },
+      "to": {
+        "node": "checks",
+        "port": "capacity"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "checks",
+        "port": "out"
+      },
+      "to": {
+        "node": "classify",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "classify",
+        "port": "out"
+      },
+      "to": {
+        "node": "routes",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "routes",
+        "port": "automatic"
+      },
+      "to": {
+        "node": "automatic-only",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "routes",
+        "port": "rejected"
+      },
+      "to": {
+        "node": "rejected-only",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "routes",
+        "port": "review"
+      },
+      "to": {
+        "node": "review-only",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "automatic-only",
+        "port": "out"
+      },
+      "to": {
+        "node": "automatic",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "automatic",
+        "port": "out"
+      },
+      "to": {
+        "node": "accepted",
+        "port": "automatic"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "rejected-only",
+        "port": "out"
+      },
+      "to": {
+        "node": "reject",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "reject",
+        "port": "out"
+      },
+      "to": {
+        "node": "result",
+        "port": "rejected"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "review-only",
+        "port": "out"
+      },
+      "to": {
+        "node": "context",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "context",
+        "port": "out"
+      },
+      "to": {
+        "node": "review-fork",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "review-fork",
+        "port": "context"
+      },
+      "to": {
+        "node": "review-context",
+        "port": "context"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "review-fork",
+        "port": "trigger"
+      },
+      "to": {
+        "node": "review",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "review",
+        "port": "out"
+      },
+      "to": {
+        "node": "review-context",
+        "port": "decision"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "review-context",
+        "port": "out"
+      },
+      "to": {
+        "node": "decisions",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "decisions",
+        "port": "approve"
+      },
+      "to": {
+        "node": "approve-only",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "approve-only",
+        "port": "out"
+      },
+      "to": {
+        "node": "approve",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "decisions",
+        "port": "decline"
+      },
+      "to": {
+        "node": "decline-only",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "decline-only",
+        "port": "out"
+      },
+      "to": {
+        "node": "decline",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "approve",
+        "port": "out"
+      },
+      "to": {
+        "node": "accepted",
+        "port": "approved"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "decline",
+        "port": "out"
+      },
+      "to": {
+        "node": "result",
+        "port": "declined"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "accepted",
+        "port": "out"
+      },
+      "to": {
+        "node": "dispatch",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "dispatch",
+        "port": "out"
+      },
+      "to": {
+        "node": "summarize",
+        "port": "in"
+      },
+      "capacity": 16
+    },
+    {
+      "from": {
+        "node": "summarize",
+        "port": "out"
+      },
+      "to": {
+        "node": "result",
+        "port": "fulfilled"
+      },
+      "capacity": 16
+    }
+  ],
+  "inputs": {
+    "in": {
+      "node": "fork",
+      "port": "in"
+    }
+  },
+  "outputs": {
+    "result": {
+      "node": "result",
+      "port": "out"
+    }
+  }
+}

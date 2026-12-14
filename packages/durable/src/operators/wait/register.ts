@@ -12,7 +12,7 @@ export function registerWait(pool: Pool, scope: StepScope, profile: DurableProfi
   scope = checkScope(scope, stepId);
   return inTransaction(pool, async client => {
     const run = await lockRun(client, scope);
-    const definition = checkPin(profile, run.execution_digest, run.adapter_digest);
+    const definition = checkPin(profile, run.execution_digest, run.adapter_digest, run);
     await requireActiveRun(client, scope);
     const { rows: [step] } = await client.query<{ node_id: string; input_packet_id: string }>(`
       UPDATE nodeflow_durable.steps SET status='completed',lease_owner=NULL,lease_expires_at=NULL

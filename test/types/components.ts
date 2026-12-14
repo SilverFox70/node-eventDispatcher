@@ -25,3 +25,18 @@ void named;
 void fork.create()({ inputs: { in: { async *[Symbol.asyncIterator]() { yield packet(1); } } }, signal: new AbortController().signal,
   task: async handler => handler({ signal: new AbortController().signal, attempt: 1, attemptId: 'test', recordDecision: () => false }),
   send: async (port, p) => { const n: number = p.value; void [port, n]; } });
+
+import type { OperatorIdentity } from 'event-driven-design';
+import { joinByKey } from 'event-driven-design';
+const identity: OperatorIdentity = { id: 'named-fork', version: 2 };
+const namedFork = broadcast(number, ['a','b'], identity);
+const namedFilter = filter(number, n => n > 0, {id:'positive',version:1});
+const namedMerge = merge(number,['a','b'],{id:'numeric-merge',version:1});
+const namedJoin = joinByKey({left:number,right:text},{outputId:'named-product@1',identity:{id:'product',version:1}});
+void [namedFork.out.a,namedFilter,namedMerge.in.b,namedJoin.out.out];
+// @ts-expect-error An explicit identity requires its version.
+broadcast(number,['a','b'],{id:'missing-version'});
+// @ts-expect-error Identity metadata has no extra configuration fields.
+filter(number,()=>true,{id:'named',version:1,extra:true});
+// @ts-expect-error Named ports retain exact inference.
+void namedMerge.in.missing;

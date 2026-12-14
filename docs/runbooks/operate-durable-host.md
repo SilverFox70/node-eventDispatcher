@@ -44,3 +44,7 @@ The guard covers normal SQL deletion. PostgreSQL administrators can change schem
 | Provider recovery | Controlled fixture and evidence-based reconciliation |
 
 Run the installed acceptance after building core, artifacts and durable. Set `FBP_POSTGRES_TEST_URL` to a disposable PostgreSQL server with database creation privileges, then run `node scripts/test-durable-adoption.cjs`. If the server runs in a local Docker container, `FBP_PG_CLIENT_CONTAINER` can select that same container for the matching client binaries.
+
+## Local equipment adoption example
+
+For the unpublished schema13/next.2 equipment candidate, follow the [shared instructions](../../examples/durable/equipment/adoption/starter/INSTRUCTIONS.md), [owned-fixture walkthrough](../../examples/durable/equipment/adoption/WALKTHROUGH.md) and [recovery protocol](../../examples/durable/equipment/adoption/RECOVERY.md). These consume the existing native graph/host, not another scheduler. The historical schema12 T0 environment tool is a separate baseline fixture; do not point it at an existing application database or use old evidence fixtures. Keep exact old bindings, command receipts and provider evidence; retain native backups before stopping owned resources. Realberry and all2919/archive resources remain excluded.

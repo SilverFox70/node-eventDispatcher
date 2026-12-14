@@ -1,8 +1,31 @@
-# Discovery next step — schema 12 consolidation before another app
+# Discovery next step — one durable obligation in a neutral consumer
 
-December 2, 2026. Current direction: consolidate and verify the reusable schema-12 improvements first. The immediate D4 artifact is [SC12-r1](nodedispatcher-schema12-consolidation-plan.md), approved and executed locally; its [journal](nodedispatcher-schema12-consolidation-execution.md) owns acceptance evidence. This pointer does not authorize another app or publication.
+## Local checkpoint authorization — December 3, 2026
 
-The user confirmed there are no external users. Customer upgrades, old API compatibility and downgrade support are outside this work. Preserved app/pack evidence remains historical; product crash/transaction/recovery safety still requires proof. The subsequent learning audience is an application team adopting one durable obligation; this does not fix the permanent product audience.
+The user approved the [local consumer checkpoint](nodedispatcher-durable-adoption-checkpoint-execution.md). It captures the unchanged verified consumer and relevant documents on the existing candidate branch, with exact-source proof reused and fresh source-only export checks. Commit identity and final preservation are retained in the local receipt; this is not merge/publication, restore acceptance or an independent trial. Earlier uncommitted/proposed statements below describe their recorded phase.
+
+
+## Review fixes update — December 3, 2026
+
+[AD1-FIX-r1](nodedispatcher-durable-adoption-fixes-execution.md) addresses all five reproduced review findings in a separate local candidate at `/private/tmp/nodedispatcher-ad1-fixes-jj23una2/source/fixtures/durable-adoption-consumer/`: exact response/intent validation, per-resource ordering before claims, per-job refusal isolation and plain live/expired status parity. A reader-send guard is also included. Sixty unique checks across the full run and targeted supplements, strict type/lint and the documented per-file coverage assessment pass. The original candidate, review reproductions, all archives and 2919 evidence remain preserved. The new journal/closeout own recovery and resource disposition. Independent usability remains unverified; no commit, push or publication. Earlier sections below retain their historical state.
+
+
+## Final review update — December 3, 2026
+
+[AD1 final review](nodedispatcher-durable-adoption-review.md) found five reproducible consumer/TypeScript-comparison gaps after the earlier accepted scenarios. Fix host isolation/resource ordering, response validation and plain admission/status parity before treating the exercise as complete or proceeding to comparative usability claims. This is a bounded consumer follow-up recommendation, not a library feature or permanent audience decision. Original candidate/evidence/archives are preserved; no fixes, commits, pushes or publications were made during review.
+
+## Local execution update — December 3, 2026
+
+The user approved execution of AD1-IMP-r1. The [local execution journal](nodedispatcher-durable-adoption-execution.md) records the completed neutral consumer and matched TypeScript subject, 42 passing checks, final coverage interpretation, verified recovery archives, resource cleanup and preservation receipt. Code remains in `/private/tmp/nodedispatcher-ad1-ul1537as/source/fixtures/durable-adoption-consumer/`; primary runtime source is unchanged. Independent usability/value remains unverified. No commit, push or publication. The proposal text below preserves its planning-time authority and rationale; the journal owns current execution status.
+
+
+December 3, 2026. The schema-12 consolidation and Next advisory fix are verified and merged through PR #74, with documentation reconciled through PR #75. The next planning artifact is [AD1-r1: durable-adoption discovery](nodedispatcher-durable-adoption-discovery-plan.md).
+
+The requested concrete follow-on is now [AD1-IMP-r1: implementation plan](nodedispatcher-durable-adoption-implementation-plan.md), with proposed fields, public recovery/confirmation witnesses, bounded tasks and acceptance commands. This is the current implementation review artifact; no consumer has been built or execution authorized.
+
+The user selected a **small neutral consumer, after separate approval**. AD1-r1 proposes one shipment-instruction synchronization obligation, an equally safe TypeScript comparison, controlled recovery proof and a measured developer journey. It is a discovery proposal, not authority to create a consumer, build an app, change the runtime or publish packages. Current baseline is consolidated durable `1.0.0-next.1` / schema 012, not the schema-010 master used in the old text below.
+
+The original 2919 app and all verification history remain preserved. The learning audience is incremental application adoption of one obligation; broader product audiences and future capabilities remain open. See AD1-r1 for source-backed public boundaries, application-owned responsibilities, scope/stop rules and what remains unmeasured.
 
 ## Superseded proposal — retained discovery history
 

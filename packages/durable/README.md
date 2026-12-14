@@ -31,11 +31,11 @@ A computed result carries an output packet and the attempt IDs from that invocat
 
 The passive `event-driven-design-durable/model` entry reads a profile pin without loading runtime or SQL code. From the repository, run `npm run build` and `npm run test:durable` for the coverage gate and installed-package verification.
 
-## Local schema-12 candidate
+## Local schema-13 candidate
 
-The unreleased consolidation candidate is `event-driven-design-durable@1.0.0-next.1`, using schema 012. Install identified compatible core/durable tarballs; record their hashes and executable pins. Core remains usable without this optional package. This product has no external users: old-API shims, customer upgrades and database downgrades are not supported product obligations for this candidate.
+The unreleased consolidation candidate is `event-driven-design-durable@1.0.0-next.2`, using schema 013. Install identified compatible core/durable tarballs; record their hashes and executable pins. Core remains usable without this optional package. This product has no external users: old-API shims, customer upgrades and database downgrades are not supported product obligations for this candidate.
 
-Call `await store.migrate()` explicitly during trusted host setup against a fresh PostgreSQL 18 database. It applies migrations 001–012, is safe to repeat, and refuses a newer schema. `openPostgresStore()` opens a pool; it does not implicitly migrate or verify schema on every operation. Use a migration role for setup and a restricted application role for runtime.
+Call `await store.migrate()` explicitly during trusted host setup against a fresh PostgreSQL 18 database. It applies migrations 001–013, is safe to repeat, and refuses a newer schema. `openPostgresStore()` opens a pool; it does not implicitly migrate or verify schema on every operation. Use a migration role for setup and a restricted application role for runtime.
 
 ## Stage a workflow in the business transaction
 
@@ -166,3 +166,26 @@ Use `store.cancelProgress(scope, { actorId, expectedRevision }, authorize)` with
 Migration 010 retains the identities that fence replay. Ordinary DELETE and TRUNCATE against workflow runs, provider operation identities, join completion markers and signal receipts refuse with `DURABLE_RETENTION_REQUIRED`. Signal expiry still clears pending payloads. Back up the database, graph artifacts and pinned executable bindings, and rehearse a restore into an isolated database before a production upgrade. Resolve provider effects since the backup before enabling restored workers.
 
 The repository contains an approval workflow and an installed acceptance drill that verifies tarballs, npm workspace builds, native PostgreSQL backup and restore, and pinned resume.
+
+
+## Routed external execution in the local candidate
+
+Schema 13 adds the v2 profile's single external delivery, declared resource ordering and retained command receipts. The earlier next.1/schema-12 baseline and its recovery evidence remain historical checkpoints. Apply the complete feature migration to fresh fixtures or a restored schema-12 copy; intermediate, unfrozen schema-13 development databases are not upgrade targets.
+
+Use `defineExternalTask` with a reviewed adapter and `prepareDurableProfile`. Declare root and effect selections for workspace, resource and revision, plus the provider, contracts, implementation digests and release policy. `tx.stageRouted(submission, profile)` derives and registers the ordering identity from the live pinned profile; hosts do not supply an ordering manifest. The library validates those declarations and the selected identity before allowing a permit. Applications still own the meaning of business identities, authorization, truthful adapter behavior and attributable provider evidence.
+
+Run `startStepWorker` for pure work and `startExternalWorker` for the external node, with the same authorized scope and exact saved profile. Each worker owns its polling, leases and shutdown. Starting one does not start the other. Await both workers' `stop()` before closing the store. Adapters must honor their timeout/abort signal; trusted JavaScript callbacks are not sandboxed.
+
+The external worker uses `prepareRoutedExternalOperation`, `invokeRoutedExternalOperation`, `listPendingExternalFinalizations` and `finalizeExternalStep`. Three pre-permit claims allow recovery of preparation; they do not allow three sends. A committed permit prevents another invocation, even if the callback never reached the provider. Lost or late replies leave uncertainty held for attributable evidence reconciliation. A saved validated result can be finalized without another claim or send. Exact finalization replays return the saved receipt and output identity. Mismatch fails without a success continuation. Permanent selected-identity or returned-request validation failure produces a retained failed-before-permit receipt with no output; unknown mapper errors roll back and hold for investigation.
+
+Pure claims cannot claim an external node, and ordinary compute commits cannot complete it. The legacy `external: true` claim and raw callback invocation APIs remain v1 paths; v2 uses `execution: 'external'` with the pinned adapter.
+
+## Atomic native commands with host receipts
+
+Inside `withDurableTransaction`, await host reads and row locks first, then call exactly one of `tx.submitSignal`, `tx.cancelRunCommand` or `tx.reconcileExternalOperation`. Await that result before writing the host's terminal receipt. Fetch provider evidence outside the transaction; pass the detached evidence to the native reconciliation method. Do not call pool-owned mutation methods from this callback.
+
+A native command returns `{ status: 'applied', receipt }` or a recognized `{ status: 'refused', code }`. A private savepoint removes tentative native writes before a logical refusal returns, allowing the host to record that refusal atomically. Reconciliation may retain a sanitized authorized refusal audit; it is not an accepted receipt. SQL failures and unknown errors abort the outer transaction. Catching them does not make the callback committable.
+
+The callback reserves native mode synchronously: a second mutator, staging mixed with native mutation, overlapping public queries/reads, or foreign-run outcome reads poison the transaction with `TRANSACTION_COMMAND_CONFLICT`. Normal awaited host read → one native command → host receipt is supported. `tx.readCommandOutcome` reauthorizes and returns an exact accepted receipt by kind, target, actor, key and request fingerprint, or `absent`; it does not convert refusal audits into success. Replay in a new callback after a lost commit reply.
+
+These are library capabilities. The equipment business graph, host/API command reservations, confirmation scanner, UI and adoption bundle remain separate roadmap tasks. No package has been published by this local work.

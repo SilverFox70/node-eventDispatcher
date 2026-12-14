@@ -5,6 +5,7 @@ import { join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { command, npmCommand } from './next/process.mjs';
 import { measureFixture } from './next/coverage.mjs';
+import { copyCaptures } from './next/capture-files.mjs';
 import { startServer } from './next/server.mjs';
 import { demoOptions } from './next/demo-options.mjs';
 const demo = demoOptions(process.argv.slice(2));
@@ -31,6 +32,8 @@ try {
   assert.equal(durableBuild.code, 0, durableBuild.output);
   cpSync(join(root, 'fixtures/next-consumer'), app, { recursive: true,
     filter: path => !['node_modules', '.next', 'vendor'].includes(basename(path)) });
+  // Copy the canonical source and fixed index before build. Runtime verifies these exact bytes.
+  cpSync(join(root, 'examples/durable/equipment'), join(app, 'lib/equipment-source'), { recursive: true, filter: path => basename(path) !== 'environment' });
   mkdirSync(join(app, 'vendor'));
   const packed = await npmCommand(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', join(app, 'vendor')], { cwd: root });
   assert.equal(packed.code, 0, packed.output);
@@ -65,6 +68,14 @@ try {
   writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
   const install = await npmCommand(['ci', '--no-audit', '--no-fund'], { cwd: app, log: join(evidence, 'install.log') });
   assert.equal(install.code, 0, install.output);
+  // The installed tarball and canonical Next copy must retain every indexed source byte.
+  const equipmentIndex = JSON.parse(readFileSync(join(root, 'examples/durable/equipment/registry/descriptor-index.json'), 'utf8'));
+  for (const file of ['registry/descriptor-index.json', ...equipmentIndex.sourceUnits.flatMap(unit => unit.files.map(file => file.path)), ...['manifest.json','business-rules.json','identities.json','provider.json','graph.json','scenarios.json','INSTRUCTIONS.md'].map(file => 'adoption/starter/' + file)]) {
+    const original = readFileSync(join(root, 'examples/durable/equipment', file));
+    assert.deepEqual(readFileSync(join(app, 'lib/equipment-source', file)), original, 'Stale Next equipment copy: ' + file);
+    assert.deepEqual(readFileSync(join(app, 'node_modules/event-driven-design/examples/durable/equipment', file)), original, 'Stale packed equipment source: ' + file);
+  }
+  writeFileSync(join(evidence, 'equipment-copy-parity.json'), JSON.stringify({ descriptorDigest: equipmentIndex.descriptorDigest, sourceDigest: equipmentIndex.sourceDigest, verified: true }));
   const next = join(app, 'node_modules/next/dist/bin/next');
   if (!demo.serve) {
     const client = join(app, 'app/demo.tsx'), original = readFileSync(client, 'utf8');
@@ -108,20 +119,28 @@ try {
       assert.equal(probe.code, 0, probe.output || `Chromium launch stopped with ${probe.signal}`);
     }
     cpSync(join(root, 'examples/content-review'), join(app, 'lib/s24f'), { recursive: true });
-    const tests = ['consumer', 'inspector', 'inspector-state', 'coverage-signal', 'execution', 'demo-address', 'http', 'diagnostics', 'diagnostic-state', 'diagnostic-api', 'editor', 'content-review', 'content-comparison', 'durable-progress'].map(name => join(root, `test/next/${name}.test.js`));
-    const tested = await command(process.execPath, ['--test', '--test-reporter=tap', ...tests], {
+    const tests = ['consumer', 'inspector', 'inspector-state', 'coverage-signal', 'execution', 'demo-address', 'http', 'diagnostics', 'diagnostic-state', 'diagnostic-api', 'editor', 'content-review', 'content-comparison', 'durable-progress', 'equipment', 'equipment-coverage'].map(name => join(root, `test/next/${name}.test.js`));
+    const tested = await command(process.execPath, ['--test', '--test-reporter=tap', '--test-concurrency=1', ...tests], {
       cwd: root, env: { FBP_NEXT_APP: app, FBP_NEXT_EVIDENCE: evidence, NODE_V8_COVERAGE: join(evidence, 'v8-test'), ...browserEnv },
-      log: join(evidence, 'consumer-tests.log'),
+      log: join(evidence, 'consumer-tests.log'), timeoutMs:900000,
     });
     console.log(tested.output); assert.equal(tested.code, 0, 'Next consumer tests failed; see evidence.');
     await measureFixture(app, evidence);
+    if(process.env.FBP_T6_NEXT_RECEIPT)writeFileSync(process.env.FBP_T6_NEXT_RECEIPT,JSON.stringify({app,evidence,testsPassed:true,coveragePassed:true})+'\n',{flag:'wx'});
+    const equipmentCanary = join(app, 'lib/equipment-source/adoption/unexecuted-canary.mjs');
+    try {
+      writeFileSync(equipmentCanary, 'export function untouched() { return 1; }\n');
+      const negative=mkdtempSync(join(session,'coverage-negative-equipment-'));copyCaptures(evidence,negative);
+      await assert.rejects(measureFixture(app, negative), /equipment-source.*unexecuted-canary.*0%/);
+    } finally { rmSync(equipmentCanary); }
     const canary = join(app, 'lib/unexecuted-canary.ts');
     try {
       writeFileSync(canary, 'export function untouched() { return 1; }\n');
-      await assert.rejects(measureFixture(app, evidence), /unexecuted-canary.*0%/);
+      const negative=mkdtempSync(join(session,'coverage-negative-typescript-'));copyCaptures(evidence,negative);
+      await assert.rejects(measureFixture(app, negative), /unexecuted-canary.*0%/);
       console.log('Expected unexecuted fixture coverage rejection verified.');
     } finally { rmSync(canary); }
-    await measureFixture(app, evidence);
+    // The initial positive report remains intact; both negative reports have separate owners.
   }
 } finally {
   await serving?.stop();

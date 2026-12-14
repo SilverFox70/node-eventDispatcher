@@ -1,3 +1,4 @@
+import { operatorIdentity } from './shared/operator-identity.js';
 import { defineComponent } from '../component.js';
 import type { Component, PortMap, Values } from '../component.js';
 import { objectContract } from '../contracts.js';
@@ -20,12 +21,12 @@ export function joinByKey<const P extends PortMap>(inputs: P, options: JoinOptio
   const captured = readRecord(inputs, 'INVALID_ARGUMENT');
   const names = Object.keys(captured);
   if (names.length < 2 || names.length > 256) throw new FlowError('INVALID_ARGUMENT');
-  const policy = joinOptions(options);
+  const { identity, ...policy } = joinOptions(options);
   const output = objectContract(policy.outputId, captured as PortMap);
   // Framework contracts validate JSON; restore each port's exact inferred type at the public boundary.
   const ports = captured as Readonly<Record<string, Contract<Json>>>;
   return markJoinOperator(defineComponent({
-    id: 'join-by-key', version: 1, title: 'Join by key', description: 'Bounded job/key result collation', in: ports, out: { out: output },
+    ...operatorIdentity(identity, 'join-by-key'), title: 'Join by key', description: 'Bounded job/key result collation', in: ports, out: { out: output },
     create: () => async ctx => {
       const groups = new JoinGroups(names, policy.maxKeys, policy.completedGroupLimit);
       onProcessRunEnd(ctx, () => groups.clear());

@@ -47,3 +47,7 @@ For real external responses, run `npm run demo:next`, open http://localhost:5454
 For per-node live capture, open http://localhost:54545/diagnostics after `npm run demo:next`. Start with capture off, enable only the node/directions needed, send fresh test jobs and inspect by job without restarting that run. Both the dialog and page export payload-omitting JSONL with explicit retained-capture consent. [Controlled diagnostics details](../docs/nextjs.md#s24-live-diagnostic-controls).
 
 The [graph adoption demo](adoption/README.md) saves and tests a draft, locks it, exports TypeScript and JSON, and runs both forms in a separate project.
+
+## Durable equipment request
+
+The optional PostgreSQL example has a [multi-path equipment graph](durable/equipment/README.md), shared human/agent instructions and a copied-command walkthrough. Offline alignment, disposable setup and runtime permission are distinct. Use reviewed local tarballs; no package publication or full T8 acceptance is implied.

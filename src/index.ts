@@ -56,3 +56,5 @@ export type { DecisionDeclaration, DecisionRequest, DecisionFact, DecisionOutcom
 
 export { executionIdentity, implementationIdentity } from './diagnostics/causal/identity.js';
 export type { BuildManifest, ExecutionIdentityInput } from './diagnostics/causal/identity.js';
+
+export type { OperatorIdentity } from './components/shared/operator-identity.js';

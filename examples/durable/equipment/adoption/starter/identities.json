@@ -1,0 +1,41 @@
+{
+  "format": "nodeflow.identities",
+  "version": 1,
+  "description": "One equipment request within a trusted workspace, shared across all dispatch graphs.",
+  "revisionAllocation": "Host locks the request row, checks expectedRevision and increments once in the admission transaction.",
+  "order": {
+    "format": "nodeflow.effect-order",
+    "version": 1,
+    "namespace": "equipment-request-v1",
+    "root": {
+      "workspace": [
+        "workspaceId"
+      ],
+      "resource": {
+        "requestId": [
+          "requestId"
+        ]
+      },
+      "revision": [
+        "revision"
+      ]
+    },
+    "effect": {
+      "workspace": [
+        "request",
+        "workspaceId"
+      ],
+      "resource": {
+        "requestId": [
+          "request",
+          "requestId"
+        ]
+      },
+      "revision": [
+        "request",
+        "revision"
+      ]
+    },
+    "releasePolicy": "never-permitted-or-validated-v1"
+  }
+}

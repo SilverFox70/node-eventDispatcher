@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "description": "Authored initial layout for the saved T5 GraphSpec; presentation metadata only",
+  "positions": {
+    "fork": {
+      "x": 0,
+      "y": 0
+    },
+    "policy": {
+      "x": 0,
+      "y": 180
+    },
+    "stock": {
+      "x": 0,
+      "y": 360
+    },
+    "capacity": {
+      "x": 240,
+      "y": 0
+    },
+    "checks": {
+      "x": 240,
+      "y": 180
+    },
+    "classify": {
+      "x": 240,
+      "y": 360
+    },
+    "routes": {
+      "x": 480,
+      "y": 0
+    },
+    "automatic-only": {
+      "x": 480,
+      "y": 180
+    },
+    "rejected-only": {
+      "x": 480,
+      "y": 360
+    },
+    "review-only": {
+      "x": 720,
+      "y": 0
+    },
+    "automatic": {
+      "x": 720,
+      "y": 180
+    },
+    "reject": {
+      "x": 720,
+      "y": 360
+    },
+    "context": {
+      "x": 960,
+      "y": 0
+    },
+    "review-fork": {
+      "x": 960,
+      "y": 180
+    },
+    "review": {
+      "x": 960,
+      "y": 360
+    },
+    "review-context": {
+      "x": 1200,
+      "y": 0
+    },
+    "decisions": {
+      "x": 1200,
+      "y": 180
+    },
+    "approve-only": {
+      "x": 1200,
+      "y": 360
+    },
+    "decline-only": {
+      "x": 1440,
+      "y": 0
+    },
+    "approve": {
+      "x": 1440,
+      "y": 180
+    },
+    "decline": {
+      "x": 1440,
+      "y": 360
+    },
+    "accepted": {
+      "x": 1680,
+      "y": 0
+    },
+    "dispatch": {
+      "x": 1680,
+      "y": 180
+    },
+    "summarize": {
+      "x": 1680,
+      "y": 360
+    },
+    "result": {
+      "x": 1920,
+      "y": 0
+    }
+  }
+}

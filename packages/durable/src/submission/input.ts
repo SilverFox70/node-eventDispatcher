@@ -21,13 +21,14 @@ const limit = 10 * 1024 * 1024;
 export const validIdentifier = (value: unknown): value is string =>
   typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 
-export function prepareSubmission(value: Submission) {
+export function prepareSubmission(value: Submission, routed = false) {
   try {
     const row = JSON.parse(canonicalJson(value, limit)) as Submission;
     const { jobId, revisionId, inputs } = row;
     if (Object.keys(row).some(key => !['jobId','revisionId','profilePin','inputs','timing'].includes(key)) || !validIdentifier(jobId) || !validIdentifier(revisionId) ||
         !inputs || typeof inputs !== 'object' || Array.isArray(inputs)) throw Error();
     const pin = readDurableProfilePin(row.profilePin);
+    if (pin.version === 2 && !routed) throw new FlowError('PROFILE_INELIGIBLE');
     const ports = Object.entries(inputs);
     if (ports.length > 4096) throw Error();
     const seen = new Set<string>();
@@ -45,7 +46,8 @@ export function prepareSubmission(value: Submission) {
       format: 'nodeflow.submission', version: 1, revisionId, profilePin: pin, inputs, ...(timing && { timing }),
     })).digest('hex');
     return { jobId, revisionId, pin, inputJson, fingerprint, timing };
-  } catch {
+  } catch (error) {
+    if (error instanceof FlowError && error.code === 'PROFILE_INELIGIBLE') throw error;
     throw new FlowError('INVALID_SUBMISSION');
   }
 }

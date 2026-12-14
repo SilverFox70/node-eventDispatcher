@@ -231,7 +231,7 @@ test('installed inspector reconnects to PostgreSQL and fences unauthorized and s
     await Promise.all(workers.map(worker => worker.stop()));
     await view?.close(); await fixture?.close(); await disabled?.close();
     await store?.close(); await provider.close();
-    if (created) await admin.query('DROP DATABASE ' + name);
+    if (created && !process.env.FBP_T6_KEEP_DATABASES) await admin.query('DROP DATABASE ' + name);
     await admin.end();
   }
 });

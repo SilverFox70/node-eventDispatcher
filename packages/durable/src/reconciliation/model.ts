@@ -1,3 +1,4 @@
+import type { RoutedReconciliationResult } from '../commands/native-model.js';
 import { FlowError } from 'event-driven-design';
 import type { Json } from 'event-driven-design';
 import { validIdentifier } from '../submission/input.js';
@@ -22,7 +23,7 @@ export type ReconciliationEvidence = Readonly<{
   binding: ReconciliationBinding; evidenceRef: string;
 } & ({ kind: 'succeeded'; value: Json } | { kind: 'mismatch' } |
   { kind: 'inconclusive'; reason: 'ABSENT' | 'UNAVAILABLE' | 'PENDING'; reviewAfterMs: number })>;
-export type ReconciliationResult = Readonly<
+export type ReconciliationResult = RoutedReconciliationResult | Readonly<
   { status: 'succeeded'; revision: number; receipt: CommittedStep } |
   { status: 'mismatch'; revision: number; receipt: CommittedStep } |
   { status: 'inconclusive'; revision: number; reason: string; nextReviewAt: string }>;

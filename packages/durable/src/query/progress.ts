@@ -1,3 +1,7 @@
+import { readOperation } from '../postgres/read-transaction.js';
+import type { DurableReadTransaction } from '../postgres/read-transaction.js';
+import { readEffectManifest } from '../postgres/effect-manifest.js';
+import type { StoredRunPin } from '../postgres/effect-manifest.js';
 import { createHash } from 'node:crypto';
 import { FlowError } from 'event-driven-design';
 import type { Pool, PoolClient } from 'pg';
@@ -9,7 +13,7 @@ import { readProgressPage, stepCursor } from './page-cursor.js';
 import { authorizeProgress, lifecycleRevision } from './progress-model.js';
 import type { ProgressAuthorization, ProgressRequest, ProgressStep, RunProgress } from './progress-model.js';
 
-type RunRow = {
+type RunRow = StoredRunPin & {
   status: RunStatus; job_id: string; revision_id: string; execution_digest: string; adapter_digest: string;
   deadline_at: Date | null; not_before: Date | null; terminal_at: Date | null; join_failure_code: string | null;
 };
@@ -30,7 +34,7 @@ function readSteps(client: PoolClient, runId: string, page: ReturnType<typeof re
       WHEN s.not_before>transaction_timestamp() THEN 'retry-delayed'
       ELSE 'ready' END AS stage,
     so.failure_code,
-    CASE WHEN w.generation IS NOT NULL THEN json_build_object('signalName',w.signal_name,'revision',w.revision,'state',w.state) END AS wait,
+    CASE WHEN w.generation IS NOT NULL THEN json_build_object('signalName',w.signal_name,'generation',w.generation,'revision',w.revision,'state',w.state) END AS wait,
     CASE WHEN o.operation_id IS NOT NULL THEN json_build_object('operationId',o.operation_id,'revision',o.resolution_revision,'state',o.state) END AS operation
     FROM nodeflow_durable.steps s
     LEFT JOIN nodeflow_durable.waits w ON (w.run_id,w.generation)=(s.run_id,s.step_id)
@@ -44,11 +48,24 @@ function readSteps(client: PoolClient, runId: string, page: ReturnType<typeof re
 export async function queryRun(pool: Pool, scope: StepScope, request: ProgressRequest, authorize: ProgressAuthorization): Promise<RunProgress> {
   scope = checkScope(scope);
   await authorizeProgress(scope, request.actorId, authorize);
-  return inTransaction(pool, async client => {
-    const { rows: [run] } = await client.query<RunRow>(`SELECT status,job_id,revision_id,execution_digest,adapter_digest,
-      deadline_at,not_before,terminal_at,join_failure_code FROM nodeflow_durable.workflow_runs
+  return inTransaction(pool, client => readProgress(client, scope, request), 'repeatable-read-only');
+}
+
+export function queryRunInTransaction(tx: DurableReadTransaction, scope: StepScope, request: ProgressRequest, authorize: ProgressAuthorization): Promise<RunProgress> {
+  return readOperation(tx, async client => {
+    scope = checkScope(scope);
+    if (tx.workspaceId !== scope.workspaceId) throw new FlowError('INVALID_WORKSPACE');
+    await authorizeProgress(scope, request.actorId, authorize);
+    return readProgress(client, scope, request);
+  });
+}
+
+async function readProgress(client: PoolClient, scope: StepScope, request: ProgressRequest): Promise<RunProgress> {
+    const { rows: [run] } = await client.query<RunRow>(`SELECT run_id,workspace_id,job_id,revision_id,execution_digest,adapter_digest,status,deadline_at,not_before,terminal_at,join_failure_code,
+      profile_version,effect_digest,effect_manifest,CASE WHEN profile_version=2 THEN input_json ELSE '{}' END AS input_json FROM nodeflow_durable.workflow_runs
       WHERE workspace_id=$1 AND run_id=$2`, [scope.workspaceId, scope.runId]);
     if (!run) throw new FlowError('RUN_NOT_FOUND');
+    readEffectManifest(run);
     const page = readProgressPage(scope, request.after, request.limit);
     const { rows } = await readSteps(client, scope.runId, page);
     const steps: ProgressStep[] = rows.slice(0, page.limit).map(row => ({
@@ -59,11 +76,11 @@ export async function queryRun(pool: Pool, scope: StepScope, request: ProgressRe
     const snapshot = {
       runId: scope.runId, jobId: run.job_id, status: run.status, revisionId: run.revision_id,
       executionDigest: run.execution_digest, adapterDigest: run.adapter_digest,
+      profileVersion: run.profile_version as 1 | 2, effectDigest: run.effect_digest,
       deadlineAt: run.deadline_at?.toISOString() ?? null, notBefore: run.not_before?.toISOString() ?? null,
       terminalAt: run.terminal_at?.toISOString() ?? null, failureCode: run.join_failure_code,
       lifecycleRevision: lifecycleRevision(scope.runId, run.status, run.terminal_at),
       steps, nextCursor: rows.length > page.limit ? stepCursor(scope.runId, last!.cursor_time, last!.step_id) : null,
     };
     return { ...snapshot, readVersion: createHash('sha256').update(JSON.stringify(snapshot)).digest('hex') };
-  }, 'repeatable-read-only');
 }

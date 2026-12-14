@@ -11,11 +11,11 @@ export function scheduleStepRetry(pool: Pool, scope: StepScope, profile: Durable
   return inTransaction(pool, async client => {
     const run = await lockRun(client, scope);
     if (run.status !== 'queued') return false;
-    const { spec } = checkPin(profile, run.execution_digest, run.adapter_digest);
+    const { spec } = checkPin(profile, run.execution_digest, run.adapter_digest, run);
     const { rows: [step] } = await client.query<{ node_id: string }>(`
       SELECT s.node_id FROM nodeflow_durable.steps s
       WHERE s.run_id=$1 AND s.step_id=$2 AND s.lease_owner=$3 AND s.epoch=$4
-        AND s.status='ready' AND s.lease_expires_at > clock_timestamp()
+        AND s.execution_class='compute' AND s.status='ready' AND s.lease_expires_at > clock_timestamp()
         AND NOT EXISTS (SELECT 1 FROM nodeflow_durable.external_step_operations e WHERE e.step_id=s.step_id)
       FOR UPDATE OF s`, [scope.runId, stepId, workerId, epoch]);
     if (!step) throw new FlowError('STALE_CLAIM');

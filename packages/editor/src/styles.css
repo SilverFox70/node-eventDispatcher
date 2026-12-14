@@ -71,3 +71,17 @@
 @media (prefers-reduced-motion: reduce) {
   .nodeflow-editor .react-flow__edge.animated .react-flow__edge-path { animation: none; }
 }
+
+.equipment-inspector { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.equipment-inspector button { margin: .25rem; }
+.equipment-inspector code,.equipment-inspector pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.equipment-canvas { height: 420px; min-width: 0; border: 1px solid #68788a; border-radius: 8px; }
+.equipment-panes { display: grid; grid-template-columns: minmax(0,var(--equipment-list,1fr)) minmax(0,var(--equipment-detail,1fr)); gap: 1.5rem; }
+.equipment-panes section { min-width: 0; padding: 1rem; border: 1px solid #68788a; border-radius: 8px; }
+.equipment-panes ul { padding-left: 1rem; }
+@media(max-width: 700px) { .equipment-panes { grid-template-columns: minmax(0,1fr); } .equipment-canvas { height: 320px; } }
+@media(prefers-reduced-motion: reduce) { .equipment-inspector * { animation: none !important; transition: none !important; } }
+
+.equipment-home input,.equipment-home select { max-width:100%; min-width:0; box-sizing:border-box; }
+
+.equipment-panes > section { max-height: min(70vh,720px); overflow:auto; scroll-margin-top:16px; }

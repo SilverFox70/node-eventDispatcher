@@ -1,0 +1,19 @@
+{
+  "format": "nodeflow.adoption",
+  "version": 2,
+  "id": "equipment-starter",
+  "revision": "bundle-v1",
+  "schemaId": "nodeflow.adoption.v2",
+  "registry": {
+    "id": "equipment-registry",
+    "revision": "registry-v1",
+    "descriptorDigest": "668c05c4ee7de5b9a0a7171c722265a215031d6553ce335e72c3be2e0f50abeb"
+  },
+  "files": {
+    "rules": "business-rules.json",
+    "identities": "identities.json",
+    "provider": "provider.json",
+    "graph": "graph.json",
+    "scenarios": "scenarios.json"
+  }
+}

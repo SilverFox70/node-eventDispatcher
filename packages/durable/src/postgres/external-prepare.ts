@@ -31,14 +31,21 @@ export async function prepareExternalOperation(pool: Pool, scope: StepScope, cla
   const { request, fingerprint } = readOperation(input);
   const { provider, businessKey, resourceKey, revision, policyVersion } = request;
   return inTransaction(pool, async client => {
-    await requireActiveRun(client, scope);
+    await requireActiveRun(client, scope, request);
     await requireLiveClaim(client, scope, claim);
-    await client.query(`INSERT INTO nodeflow_durable.external_resources VALUES ($1,$2,$3)
-      ON CONFLICT DO NOTHING`, [scope.workspaceId, provider, resourceKey]);
-    await lockResource(client, scope.workspaceId, provider, resourceKey);
     const key = [scope.workspaceId, provider, businessKey];
     const { rows: [existing] } = await client.query<OperationRow>(
       'SELECT operation_id, fingerprint, state FROM nodeflow_durable.external_operations WHERE workspace_id=$1 AND provider=$2 AND business_key=$3', key);
+    if (!existing) {
+      const { rows } = await client.query(`SELECT 1 FROM nodeflow_durable.effect_order_positions
+        WHERE workspace_id=$1 AND provider=$2 AND resource_key=$3 AND resource_revision >= $4`,
+      [scope.workspaceId,provider,resourceKey,revision]);
+      if (rows.length) throw new FlowError('INPUT_CONFLICT');
+    }
+    const { rows: earlier } = await client.query(`SELECT 1 FROM nodeflow_durable.effect_order_positions
+      WHERE workspace_id=$1 AND provider=$2 AND resource_key=$3 AND resource_revision<$4 AND state='open'`,
+    [scope.workspaceId,provider,resourceKey,revision]);
+    if (earlier.length) throw new FlowError('EFFECT_ORDER_BLOCKED');
     const operation = existing ?? (await client.query<OperationRow>(`
       INSERT INTO nodeflow_durable.external_operations
         (operation_id, workspace_id, provider, business_key, resource_key, resource_revision, policy_version, fingerprint)

@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict');
+const {join}=require('node:path');
+const {pathToFileURL}=require('node:url');
+module.exports=async function equipmentClientChecks(){
+  const base=join(process.env.FBP_NEXT_APP,'node_modules/event-driven-design-editor/dist/durable');
+  const {EquipmentReadScheduler}=await import(pathToFileURL(join(base,'equipment-scheduler.js')));
+  let release;const gate=new Promise(resolve=>{release=resolve;}),events=[];let active=0,max=0;
+  const scheduler=new EquipmentReadScheduler();
+  scheduler.replace(async signal=>{active++;max=Math.max(max,active);events.push('first');await gate;assert.equal(signal.aborted,true);active--;});
+  scheduler.replace(async()=>{events.push('discarded');});
+  scheduler.replace(async()=>{active++;max=Math.max(max,active);events.push('latest');active--;});
+  scheduler.replace(async()=>{events.push('background-poll');},false);
+  assert.deepEqual(events,['first']);release();await new Promise(resolve=>globalThis.setTimeout(resolve,0));
+  assert.deepEqual(events,['first','latest']);assert.equal(max,1);scheduler.close();scheduler.replace(async()=>{assert.fail('closed scheduler started a read');});
+  const memory=await import(pathToFileURL(join(base,'equipment-command-memory.js'))),types=await import(pathToFileURL(join(base,'equipment-types.js')));
+  const saved=new Map(),storage={getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)};
+  const command={kind:'cancel',commandKey:'one',lifecycleRevision:'a'.repeat(64)};
+  assert.equal(memory.savedEquipmentCommand(storage,'/run'),undefined);memory.rememberEquipmentCommand(storage,'/run',command);assert.deepEqual(memory.savedEquipmentCommand(storage,'/run'),command);memory.rememberEquipmentCommand(storage,'/run',command);
+  assert.throws(()=>memory.rememberEquipmentCommand(storage,'/run',{...command,commandKey:'other'}),/retained command/);
+  for(let i=0;i<7;i++)memory.rememberEquipmentCommand(storage,'/run-'+i,{...command,commandKey:'key-'+i});
+  assert.throws(()=>memory.rememberEquipmentCommand(storage,'/overflow',command),/retained command/);
+  memory.forgetEquipmentCommand(storage,'/run',{...command,commandKey:'wrong'});assert.deepEqual(memory.savedEquipmentCommand(storage,'/run'),command);
+  memory.forgetEquipmentCommand(storage,'/run',command);assert.equal(memory.savedEquipmentCommand(storage,'/run'),undefined);
+  for(const raw of ['{','{}',JSON.stringify([{}])]){const broken={getItem:()=>raw};assert.throws(()=>memory.savedEquipmentCommand(broken,'/run'));}
+  const receipt={commandKey:'key',requestId:'request',runId:'run',state:'completed',result:{code:'REVIEW_RECORDED',referenceId:'generation'}};
+  const matches=value=>types.matchesEquipmentReceipt(value,'key','request','run');assert.equal(matches(receipt),true);
+  for(const value of [null,{...receipt,commandKey:'other'},{...receipt,requestId:'other'},{...receipt,runId:'other'},{...receipt,state:'unknown'},{...receipt,result:null},{...receipt,result:{code:'unknown',referenceId:null}},{...receipt,result:{code:'REVIEW_RECORDED',referenceId:7}}])assert.equal(matches(value),false);
+  assert.equal(matches({...receipt,state:'pending',result:null}),true);assert.equal(matches({...receipt,state:'pending'}),false);
+  assert.equal(matches({...receipt,state:'refused',result:{code:'STALE_TARGET',referenceId:null}}),true);
+  const target={kind:'review',nodeId:'review',generation:'generation',expectedRevision:1,choices:['approve','decline']};
+  assert.throws(()=>types.equipmentCommand(target,'key'),/choice/);
+  assert.deepEqual(types.equipmentCommand(target,'key','decline'),{kind:'review',nodeId:'review',generation:'generation',expectedRevision:1,commandKey:'key',decision:'decline'});
+  assert.deepEqual(types.equipmentCommand({kind:'cancel',lifecycleRevision:'r'},'key'),{kind:'cancel',lifecycleRevision:'r',commandKey:'key'});
+};

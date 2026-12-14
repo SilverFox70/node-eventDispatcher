@@ -1,0 +1,1 @@
+module.exports=function(source){const fs=require('node:fs'),path=require('node:path');let map;try{map=JSON.parse(fs.readFileSync(this.resourcePath+'.map','utf8'));map.sources=map.sources.map(s=>path.resolve(path.dirname(this.resourcePath),s));}catch{/* Plain JS without a source map is valid. */}this.callback(null,source,map);};

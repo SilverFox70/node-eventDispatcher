@@ -1,3 +1,5 @@
+import { earlierOpenPosition } from './effect-order.js';
+import { lockRun } from './run-timing.js';
 import { requireActiveRun } from './run-timing.js';
 import { FlowError } from 'event-driven-design';
 import type { Json } from 'event-driven-design';
@@ -6,7 +8,7 @@ import { readOperation } from '../operations/model.js';
 import type { ExternalOperation, ExternalOperationRequest } from '../operations/model.js';
 import { checkScope, serialize } from '../steps/model.js';
 import type { ClaimIdentity, StepScope } from '../steps/model.js';
-import { lockResource, requireLiveClaim } from './external-prepare.js';
+import { requireLiveClaim } from './external-prepare.js';
 import { inTransaction } from './transaction.js';
 
 function requireTransition(rowCount: number | null): void {
@@ -19,9 +21,8 @@ export async function invokeExternalOperation(pool: Pool, scope: StepScope, clai
   scope = checkScope(checkScope(scope, claim.stepId), operationId);
   const { request, fingerprint } = readOperation(input);
   await inTransaction(pool, async client => {
-    await requireActiveRun(client, scope);
+    await requireActiveRun(client, scope, request);
     await requireLiveClaim(client, scope, claim);
-    await lockResource(client, scope.workspaceId, request.provider, request.resourceKey);
     const { rowCount } = await client.query(`
       UPDATE nodeflow_durable.external_operations o SET state='invocation-intent', resolution_revision=resolution_revision+1,
         intent_step_id=$2, intent_epoch=$3, intent_worker=$4, intent_at=clock_timestamp()
@@ -32,6 +33,7 @@ export async function invokeExternalOperation(pool: Pool, scope: StepScope, clai
           WHERE earlier.workspace_id=o.workspace_id AND earlier.provider=o.provider
             AND earlier.resource_key=o.resource_key AND earlier.resource_revision < o.resource_revision
             AND earlier.state NOT IN ('succeeded','abandoned','mismatch'))
+        AND NOT ${earlierOpenPosition}
         AND EXISTS (SELECT 1 FROM nodeflow_durable.steps s WHERE s.step_id=$2
           AND s.lease_expires_at > clock_timestamp())
     `, [operationId, claim.stepId, claim.epoch, claim.workerId, fingerprint]);
@@ -42,8 +44,14 @@ export async function invokeExternalOperation(pool: Pool, scope: StepScope, clai
   let result: string;
   try { result = serialize(await send(request.payload)); }
   catch {
-    await pool.query(`UPDATE nodeflow_durable.external_operations SET state='uncertain', resolution_revision=resolution_revision+1
-      WHERE operation_id=$1 AND state='invocation-intent'`, [operationId]);
+    await inTransaction(pool, async client => {
+      // Recording a possible effect must survive terminal lifecycle and lease loss.
+      // HTTP has ended; serialize with cancellation/recovery without requiring an active claim.
+      await lockRun(client, scope);
+      await client.query('SELECT step_id FROM nodeflow_durable.steps WHERE run_id=$1 ORDER BY step_id FOR UPDATE', [scope.runId]);
+      await client.query(`UPDATE nodeflow_durable.external_operations SET state='uncertain', resolution_revision=resolution_revision+1
+        WHERE operation_id=$1 AND state='invocation-intent'`, [operationId]);
+    });
     return { operationId, state: 'uncertain' };
   }
   await inTransaction(pool, async client => {
@@ -62,7 +70,10 @@ export async function invokeExternalOperation(pool: Pool, scope: StepScope, clai
 
 export async function recoverExternalOperation(pool: Pool, scope: StepScope, operationId: string): Promise<ExternalOperation> {
   scope = checkScope(scope, operationId);
-  const { rows: [row] } = await pool.query<{ state: ExternalOperation['state'] }>(`
+  return inTransaction(pool, async client => {
+  await lockRun(client, scope, 'EXTERNAL_OPERATION_NOT_FOUND');
+  await client.query('SELECT step_id FROM nodeflow_durable.steps WHERE run_id=$1 ORDER BY step_id FOR UPDATE', [scope.runId]);
+  const { rows: [row] } = await client.query<{ state: ExternalOperation['state'] }>(`
     WITH visible AS (
       SELECT o.operation_id, o.state FROM nodeflow_durable.external_operations o
       WHERE o.operation_id=$1 AND o.workspace_id=$2 AND EXISTS (
@@ -80,4 +91,5 @@ export async function recoverExternalOperation(pool: Pool, scope: StepScope, ope
   `, [operationId, scope.workspaceId, scope.runId]);
   if (!row) throw new FlowError('EXTERNAL_OPERATION_NOT_FOUND');
   return { operationId, state: row.state };
+  });
 }

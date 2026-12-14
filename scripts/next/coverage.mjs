@@ -13,14 +13,16 @@ const { mergeScriptCovs } = require('@bcoe/v8-coverage');
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 
 /** Remap actual server/browser V8 ranges to fixture source; no runtime branch exclusions. */
-export async function measureFixture(app, evidence) {
+export async function measureFixture(app, evidence, sourceAliases = {}) {
   app = realpathSync(app);
   const editorSource = join(app, 'node_modules/event-driven-design-editor/src');
   const editorDist = join(app, 'node_modules/event-driven-design-editor/dist') + sep;
   const sourceFiles = new Map();
   const expected = [...walk(join(app, 'app')), ...walk(join(app, 'lib')), ...walk(editorSource)].filter(file => {
-    if (!/\.(ts|tsx)$/.test(file) || file.endsWith('.d.ts')) return false;
+    const equipment = file.startsWith(join(app, 'lib/equipment-source') + sep) && file.endsWith('.mjs');
+    if ((!/\.(ts|tsx)$/.test(file) && !equipment) || file.endsWith('.d.ts')) return false;
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+    assert.equal(source.parseDiagnostics.length, 0, 'Invalid fixture source syntax: ' + file);
     sourceFiles.set(file, source);
     return !source.statements.every(node => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node) ||
       (ts.isImportDeclaration(node) && node.importClause?.isTypeOnly) || (ts.isExportDeclaration(node) && node.isTypeOnly));
@@ -28,13 +30,27 @@ export async function measureFixture(app, evidence) {
   const owned = new Set(expected), coverage = createCoverageMap({});
   const sources = [...walk(join(evidence, 'v8-server')), ...walk(join(evidence, 'v8-test')),
     ...readdirSync(evidence).filter(file => file.startsWith('browser-') && file.endsWith('.json')).map(file => join(evidence, file))];
-  const groups = new Map();
+  const groups = new Map(), aliases = new Map();
+  const installedEquipment = join(app, 'node_modules/event-driven-design/examples/durable/equipment') + sep;
   for (const file of sources) {
     for (const script of JSON.parse(readFileSync(file, 'utf8')).result) {
       if (!script.url.startsWith('file:')) continue;
       const path = fileURLToPath(script.url);
       if (!existsSync(path)) continue;
-      const canonical = realpathSync(path);
+      let canonical = realpathSync(path);
+      if (Object.hasOwn(sourceAliases, canonical)) {
+        const target = realpathSync(sourceAliases[canonical]);
+        assert(owned.has(target), 'Unowned fixture alias: ' + target);
+        assert(readFileSync(canonical).equals(readFileSync(target)), 'Fixture alias bytes differ: ' + canonical);
+        aliases.set(canonical, target);canonical = target;
+      }
+      if (canonical.startsWith(installedEquipment)) {
+        const target = join(app, 'lib/equipment-source', relative(installedEquipment, canonical));
+        assert(owned.has(target), 'Unowned installed equipment source: ' + canonical);
+        assert(readFileSync(canonical).equals(readFileSync(target)), 'Installed equipment source differs: ' + canonical);
+        aliases.set(canonical, target);
+        canonical = target;
+      }
       if (!owned.has(canonical) && !canonical.startsWith(join(app, '.next') + sep) && !canonical.startsWith(editorDist)) continue;
       if (!groups.has(canonical)) groups.set(canonical, { scripts: [], captures: [] });
       groups.get(canonical).scripts.push({ ...script, url: canonical });
@@ -92,6 +108,7 @@ export async function measureFixture(app, evidence) {
     missing.applyCoverage([{ functionName: '(empty-report)', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: source.length, count: 0 }] }]);
     coverage.merge(missing.toIstanbul());
   }
+  writeFileSync(join(evidence, 'fixture-source-aliases.json'), JSON.stringify(Object.fromEntries(aliases)));
   writeFileSync(join(evidence, 'fixture-contributions.json'), JSON.stringify(contributions));
   const report = coverage.toJSON();
   writeFileSync(join(evidence, 'fixture-coverage.json'), JSON.stringify(report));

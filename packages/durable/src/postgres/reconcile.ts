@@ -1,3 +1,4 @@
+import { reconcileRoutedPool } from './routed-reconcile.js';
 import { createHash } from 'node:crypto';
 import { lockResource } from './external-prepare.js';
 import { finishRunIfDone, lockRun, requireActiveRun } from './run-timing.js';
@@ -29,6 +30,7 @@ function refusal(target: Target, command: ReconciliationCommand) {
 
 export async function reconcileExternalOperation(pool: Pool, scope: StepScope, profile: DurableProfile,
   input: ReconciliationCommand, adapter: ReconciliationAdapter): Promise<ReconciliationResult> {
+  if (profile.pin.version === 2) return reconcileRoutedPool(pool,scope,profile,input,adapter);
   const command = readCommand(input);
   const { operationId, stepId } = command;
   scope = Object.freeze(checkScope(checkScope(scope, stepId), operationId));

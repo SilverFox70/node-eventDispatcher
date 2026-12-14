@@ -32,3 +32,6 @@ export async function stageInTransaction(query: SubmissionQuery, workspaceId: st
   if (rows[0]?.input_fingerprint !== fingerprint) throw new FlowError('INPUT_CONFLICT');
   return Object.freeze({ runId: rows[0].run_id, created: false });
 }
+
+export { stageRoutedInTransaction } from './stage-routed.js';
+export type { RoutedSubmission } from './stage-routed.js';
