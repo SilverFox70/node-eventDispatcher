@@ -15,6 +15,8 @@ Read [shared instructions](starter/INSTRUCTIONS.md) for the six-file meanings, p
 | Strict action shapes, authorization, pending/terminal receipts | [host/command-contract.mjs](../host/command-contract.mjs), [commands.mjs](../host/commands.mjs), [access.mjs](../host/access.mjs) |
 | Provider payload/evidence, HTTP redirect refusal | [provider/adapter.mjs](../provider/adapter.mjs), [local fixture service](../provider/service.mjs) |
 | Separate guarded confirmation | [host/confirmation.mjs](../host/confirmation.mjs) |
+| Walkthrough-only confirmation observations/intent/returned outcomes | [walkthrough-confirmation.mjs](walkthrough-confirmation.mjs); [artifact meanings](WALKTHROUGH.md#inspect-execution-and-confirmation-separately) |
+| Offline retained metadata presentation | [usage/input/output contract](EVIDENCE.md), [CLI](../cli/summarize-evidence.mjs), [role selection lists](evidence/roles.mjs) |
 | Native schema12 fixture lifecycle only | [environment/README.md](../environment/README.md) — not a schema13 application launcher |
 
 `identities.json` feeds the reusable durable ordering declaration: namespace/family/resource/revision selectors are validated and pinned, and native admission derives positions before any external claim/permit. Once registered, matching-resource revisions cannot bypass an earlier open position by changing graph layout. FIFO wiring alone is only per connection. Business resource correctness, authentic provider evidence, runtime authorization and adapter implementation remain separate obligations. No per-application ordering scheduler belongs in these files.
