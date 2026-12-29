@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {pathToFileURL} = require('node:url');
-const helper = import(pathToFileURL(path.resolve('examples/durable/equipment/adoption/walkthrough-confirmation.mjs')).href);
+const {equipment} = require('./equipment-paths.cjs');
+const helper = import(pathToFileURL(path.join(equipment, 'adoption/walkthrough-confirmation.mjs')).href);
 
 function fixture({businessRevision = 2, currentRevision = 2, disposition = 'confirmed'} = {}) {
   const evidence = fs.mkdtempSync(path.join(process.env.ND_CONFIRMATION_TEST_ROOT ?? os.tmpdir(), 'nd-confirmation-'));
@@ -142,8 +143,8 @@ test('missing observation and output metadata stays explicitly unavailable', asy
 
 test('copied automatic section stops before confirmation if completed-observation storage fails', async () => {
   const f = fixture(), {retainConfirmation} = await helper;
-  const {writeJson} = await import(pathToFileURL(path.resolve('examples/durable/equipment/adoption/walkthrough-preflight.mjs')).href);
-  const script = fs.readFileSync('examples/durable/equipment/adoption/WALKTHROUGH.md', 'utf8')
+  const {writeJson} = await import(pathToFileURL(path.join(equipment, 'adoption/walkthrough-preflight.mjs')).href);
+  const script = fs.readFileSync(path.join(equipment, 'adoption/WALKTHROUGH.md'), 'utf8')
     .split('```js\n')[1].split('\n```')[0];
   const section = script.slice(script.indexOf('  const output=await finish'), script.indexOf('  const q=ordered.inputs'));
   const file = path.join(f.options.evidence, 'execution-completed-unconfirmed.json');

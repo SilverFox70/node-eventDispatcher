@@ -3,7 +3,8 @@ const path = require('node:path');
 const os = require('node:os');
 const {pathToFileURL} = require('node:url');
 const samples = require('./equipment-evidence-samples.cjs');
-const base = path.resolve('examples/durable/equipment/adoption/evidence');
+const {equipment} = require('./equipment-paths.cjs');
+const base = path.join(equipment, 'adoption/evidence');
 let registeredRoles;
 const modules = Promise.all(['roles', 'summary', 'projection', 'inputs', 'render'].map(name =>
   import(pathToFileURL(path.join(base, name + '.mjs')).href)))

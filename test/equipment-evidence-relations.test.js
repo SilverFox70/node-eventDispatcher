@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {structuredClone} = globalThis;
 const {fixture, document} = require('./equipment-evidence-fixtures.cjs');
 
 test('legitimate automatic and older/newest runs stay separate; obsolete business revision differs from current', async () => {

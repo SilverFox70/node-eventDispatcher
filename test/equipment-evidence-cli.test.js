@@ -4,11 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {fixture} = require('./equipment-evidence-fixtures.cjs');
-const cli = path.resolve('examples/durable/equipment/cli/summarize-evidence.mjs');
+const {equipment} = require('./equipment-paths.cjs');
+const cli = path.join(equipment, 'cli/summarize-evidence.mjs');
 
 function run(f, args) {
   return spawnSync(process.execPath, [cli, ...args], {cwd: f.root,
-    env: {PATH: path.dirname(process.execPath)}, encoding: 'utf8', timeout: 10000});
+    env: {PATH: path.dirname(process.execPath), ...(process.env.NODE_V8_COVERAGE ?
+      {NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE} : {})}, encoding: 'utf8', timeout: 10000});
 }
 
 test('offline CLI text/JSON contain the same facts with no PG/Docker configuration', async () => {
@@ -55,7 +57,7 @@ test('formatter makes no mutation, command/process dispatch, network or service 
     assert.deepEqual(fs.readFileSync(original.file), original.bytes);
     assert.equal(fs.statSync(original.file).mode, original.mode);
   }
-  const directory = path.resolve('examples/durable/equipment/adoption/evidence');
+  const directory = path.join(equipment, 'adoption/evidence');
   for (const file of fs.readdirSync(directory)) {
     const source = fs.readFileSync(path.join(directory, file), 'utf8');
     assert(!/from ['"](?:.*(?:host|provider)\/|pg|node:(?:child_process|http|https|net))/.test(source));

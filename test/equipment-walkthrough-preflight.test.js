@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {spawnSync} = require('node:child_process');
 const {pathToFileURL} = require('node:url');
-const equipment = path.resolve('examples/durable/equipment');
+const {equipment} = require('./equipment-paths.cjs');
 const helper = path.join(equipment, 'adoption/walkthrough-preflight.mjs');
 const script = fs.readFileSync(path.join(equipment, 'adoption/WALKTHROUGH.md'), 'utf8')
   .split('```js\n')[1].split('\n```')[0] + '\n';

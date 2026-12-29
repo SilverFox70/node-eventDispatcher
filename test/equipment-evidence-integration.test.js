@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {fixture, document} = require('./equipment-evidence-fixtures.cjs');
+const {equipment} = require('./equipment-paths.cjs');
 
 test('refused review receipts retain null references, outcome, provenance and linked identities', async () => {
   const f = await fixture();
@@ -71,8 +72,8 @@ test('operation revisions still reject negative, fractional and string values; b
 
 test('I03 helper-produced unavailable origin remains an evidence gap in both snapshots', async () => {
   const f = await fixture();
-  const {retainConfirmation} = await import(pathToFileURL(path.resolve(
-    'examples/durable/equipment/adoption/walkthrough-confirmation.mjs')).href);
+  const {retainConfirmation} = await import(pathToFileURL(path.join(
+    equipment, 'adoption/walkthrough-confirmation.mjs')).href);
   const evidence = path.join(f.root, 'producer'); fs.mkdirSync(evidence);
   const snapshot = document(f.roles['confirmation-before']); delete snapshot.execution.origin;
   const intent = document(f.roles['confirmation-intent']);
