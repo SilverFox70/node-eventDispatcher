@@ -1,5 +1,7 @@
 # EU1-r1 — equipment agent usability results
 
+**Historical-reference notation — December 31, 2026:** Unavailable evidence is shown below as a labelled archival reference with its original path in code, rather than as a working hyperlink. Original labels, paths, dated results and loss disclosures are retained. This notation change does not recover, relocate or revalidate evidence; active links remain subject to the unchanged integrity check.
+
 **Current evidence availability — documentation-only follow-up:** The original participant root `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4` is unavailable, with no verified relocation. Every original artifact in the evidence register below is therefore unavailable in this environment. The dated outcomes, digests, runtime and custody statements below remain historical recorded claims, not current verification; original-evidence integration remains unverified. Original paths and claims are retained without reconstructing reports, receipts or backups. The existing plan, briefs, protocol and blank template are supporting repository documents, not recovered participant evidence. Later synthetic offline checks do not replace the missing originals or resolve historical losses.
 
 Recorded December 16, 2026 from retained participant reports and facilitator read-only review. **The bounded U1–U5 exercise is complete.** One agent understood the shipped equipment demo, installed/validated it offline, ran the unchanged walkthrough after infrastructure assistance, changed a supported policy in a separate offline bundle, and explained hypothetical recovery. This is one qualitative agent observation, not a human study or comparative benchmark. No new runtime run was performed for this record.
@@ -41,13 +43,13 @@ Local paths are unavailable historical custody references, not remotely accessib
 
 | Record | Original location — currently unavailable |
 | --- | --- |
-| Offline report | [U1/U2 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/u1-u2-evidence-mVOtZK/REPORT.md) |
-| Original blocked U3 | [First attempt](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-participant-8AfTUd/REPORT.md) |
-| Successful U3 retry | [Runtime report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md) |
-| Runtime result / shutdown | [Result](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/evidence/runtime-result.json), [closeout](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/evidence/runtime-closeout.json) |
-| Native backup / retained stop | [Backup report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/backup-retain-fKz1nF/REPORT.md) |
-| Offline policy change | [U4 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/REPORT.md), [diff](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/bundle.diff) |
-| Recovery reasoning / custody | [U5 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md), [inventory](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/custody-inventory.json) |
+| Offline report | U1/U2 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/u1-u2-evidence-mVOtZK/REPORT.md`) |
+| Original blocked U3 | First attempt (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-participant-8AfTUd/REPORT.md`) |
+| Successful U3 retry | Runtime report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md`) |
+| Runtime result / shutdown | Result (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/evidence/runtime-result.json`), closeout (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/evidence/runtime-closeout.json`) |
+| Native backup / retained stop | Backup report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/backup-retain-fKz1nF/REPORT.md`) |
+| Offline policy change | U4 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/REPORT.md`), diff (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/bundle.diff`) |
+| Recovery reasoning / custody | U5 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md`), inventory (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/custody-inventory.json`) |
 
 ## Custody and historical losses
 

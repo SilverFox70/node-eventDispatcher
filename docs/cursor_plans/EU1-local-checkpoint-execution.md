@@ -1,5 +1,7 @@
 # EU1 I01/I03/I02 local checkpoint
 
+**Historical-reference notation — December 31, 2026:** Unavailable evidence is shown below as a labelled archival reference with its original path in code, rather than as a working hyperlink. Original labels, paths, dated results and loss disclosures are retained. This notation change does not recover, relocate or revalidate evidence; active links remain subject to the unchanged integrity check.
+
 December18,2026. Actual user authorization: create a local Git checkpoint of the reviewed corrected I01/I03/I02 candidate and supporting documentation; preserve unrelated changes and all evidence/archives/loss disclosures; no runtime tests, Realberry access, push or publication. This supersedes historical no-commit scope solely for this local checkpoint. Prior preparation/execution journals remain dated history, including their uncommitted labels. No merge/release/acceptance claim is made.
 
 The checkpoint is on `codex/eu1-i01-preflight`, parent `28a7737e11370a8f53aea59286da95228de6615f`. Its final SHA and actual command/preservation receipts are retained under `/private/tmp/nodedispatcher-eu1-checkpoint-5CfjpS/evidence/`; the commit does not contain its own SHA.
@@ -12,7 +14,7 @@ The map is partially staged: unrelated PR76/77 reconciliation and original parti
 
 ## Verification reused and known failures
 
-Retained reviewed proof:75/75 focused offline checks plus14 source/packed JSON CLI checks; corrected formatter coverage100% across seven production modules, unchanged95% per-file gate and scoped lint passed. Current selected source hashes match the exact reviewed handoff. See [latest review report](/private/tmp/nodedispatcher-eu1-integration-review-r3-zXpVnY/REPORT.md), [correction journal](/private/tmp/nodedispatcher-eu1-p2-fixes-qBEaNH/REPORT.md) and the combined handoff. No tests, builds, installs, runtime walkthroughs, providers, workers, database/container/socket or native backup/restore operations were rerun for this checkpoint.
+Retained reviewed proof:75/75 focused offline checks plus14 source/packed JSON CLI checks; corrected formatter coverage100% across seven production modules, unchanged95% per-file gate and scoped lint passed. Current selected source hashes match the exact reviewed handoff. See latest review report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-integration-review-r3-zXpVnY/REPORT.md`), correction journal (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-p2-fixes-qBEaNH/REPORT.md`) and the combined handoff. No tests, builds, installs, runtime walkthroughs, providers, workers, database/container/socket or native backup/restore operations were rerun for this checkpoint.
 
 The existing working-tree documentation integrity check remains **failed-known, exit1,17 historical missing-root links**. Local checkpointing does not turn it green. An isolated prospective checkpoint tree is checked separately, without importing excluded working-tree documents; its actual exit and missing dependencies are recorded in the checkpoint evidence. No pointer is erased, replacement receipt fabricated, threshold lowered or hook bypassed to obtain this checkpoint.
 

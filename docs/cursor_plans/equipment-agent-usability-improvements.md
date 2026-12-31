@@ -1,5 +1,7 @@
 # EU1 — bounded usability improvements
 
+**Historical-reference notation — December 31, 2026:** Unavailable evidence is shown below as a labelled archival reference with its original path in code, rather than as a working hyperlink. Original labels, paths, dated results and loss disclosures are retained. This notation change does not recover, relocate or revalidate evidence; active links remain subject to the unchanged integrity check.
+
 **Current evidence availability — documentation-only follow-up:** The original participant root `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4` is unavailable, with no verified relocation. Links into that root below are unavailable historical custody references. Their original paths and dated claims are retained; they do not establish current access or verification. Original-evidence integration remains unverified. The proposed checkpoint additions include the linked results record and its existing study-document dependencies; no participant evidence is reconstructed or replaced.
 
 ## EU1-I02 local execution — December 17, 2026
@@ -34,7 +36,7 @@ Recommended execution order: **EU1-I01 → EU1-I03 → EU1-I02**. I01 and I03 ca
 
 **Exclusions:** changing socket/global machine permissions, Docker engine restarts, broad inventory/pruning, provider retry policy, graph semantics, schema changes, generic environment manager or new app. A denied-access fixture is an infrastructure proof, not product behavior proof.
 
-**Historical evidence — original artifacts currently unavailable:** [first U3 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-participant-8AfTUd/REPORT.md), [retry](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md), [offline report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/u1-u2-evidence-mVOtZK/REPORT.md). Depends on EU1; related delivered tasks UX-ENVIRONMENT and DOC-HUMAN-AGENT.
+**Historical evidence — original artifacts currently unavailable:** first U3 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-participant-8AfTUd/REPORT.md`), retry (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md`), offline report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/u1-u2-evidence-mVOtZK/REPORT.md`). Depends on EU1; related delivered tasks UX-ENVIRONMENT and DOC-HUMAN-AGENT.
 
 ## EU1-I02 — Compact recovery and custody evidence presentation
 
@@ -52,7 +54,7 @@ Recommended execution order: **EU1-I01 → EU1-I03 → EU1-I02**. I01 and I03 ca
 
 **Exclusions:** VA07 function-source integration, general graph/editor redesign, live state polling/recovery actions, arbitrary app discovery/F03, schema changes, credential rotation, another business app. New browser UI/API or public contract changes require an explicit scope amendment.
 
-**Historical evidence — original artifacts currently unavailable:** [U4 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/REPORT.md), [U5 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md). Depends on EU1 and EU1-I03 for final receipt presentation; related delivered tasks F02-UX and DOC-HUMAN-AGENT.
+**Historical evidence — original artifacts currently unavailable:** U4 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u4-policy-v2-wSpKx1/REPORT.md`), U5 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md`). Depends on EU1 and EU1-I03 for final receipt presentation; related delivered tasks F02-UX and DOC-HUMAN-AGENT.
 
 ## EU1-I03 — Save inspectable confirmation outcomes
 
@@ -70,7 +72,7 @@ Recommended execution order: **EU1-I01 → EU1-I03 → EU1-I02**. I01 and I03 ca
 
 **Exclusions:** changing confirmation authority/atomicity/stale-result behavior, introducing a new native command receipt schema, weakening assertions, adding effects, UI implementation or historical reconstruction. A required new runtime/public contract is a separate decision, not implied by this ticket.
 
-**Historical evidence — original artifacts currently unavailable:** [U3 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md), [U5 report](/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md). Depends on EU1; related delivered tasks UX-FIRST-PATH and DOC-HUMAN-AGENT.
+**Historical evidence — original artifacts currently unavailable:** U3 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u3-retry-M8y5SV/REPORT.md`), U5 report (**unavailable historical evidence**; original path: `/private/tmp/nodedispatcher-eu1-inputs-6_0hb8g4/tmp/nd-equipment-guide-298LSf/u5-reasoning-CnftoB/REPORT.md`). Depends on EU1; related delivered tasks UX-FIRST-PATH and DOC-HUMAN-AGENT.
 
 ## Shared preservation and closure boundary
 

@@ -26,6 +26,8 @@ Pause commands that could overwrite evidence and preserve the current files, ori
 
 Newly retained bytes prove what is available now, not historical completeness. If no matching original backup is established, state that recovery remains unresolved. Do not reconstruct a historical receipt from new runs or relabel current hashes as the old baseline. Keep incident facts and later improvements as separate append-only records.
 
+Represent a known unavailable historical artifact as its original descriptive label, an explicit **unavailable historical evidence** status and its exact original path in code. Keep the dated claims and loss disclosures; do not present the path as a working hyperlink or substitute unrelated fresh evidence. Active/reachable references remain ordinary links subject to the unchanged validator, with no skip list or missing-link exemption. A passing documentation check validates active navigation, not recovery or historical custody. Restore a hyperlink only after the actual target or verified relocation is established.
+
 For an owned database fixture, preserve native dumps and their hashes; verify native archive lists and restore into new owned databases before retained shutdown. Preserve the original databases, volume and container. Never restore over historical states or operate a service whose ownership is uncertain. Physical backup verification and copied-file hashes supplement logical restore proof; they do not replace it.
 
 ## Safe task checks
