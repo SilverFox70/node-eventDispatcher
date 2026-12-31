@@ -2,11 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const {pathToFileURL} = require('node:url');
+const {equipment} = require('./equipment-paths.cjs');
 const {fixture} = require('./equipment-evidence-fixtures.cjs');
 
 test('explicit missing old receipt is not-supplied; a declared unavailable file is an I/O error', async () => {
   const f = await fixture(); f.add('confirmation-result', null, {file: null});
-  f.inputs.push({id: 'absent', role: 'view', case: 'case', subject: 'old', file: f.root + '/absent.json'});
+  f.inputs.push({id: 'absent', role: 'view', case: 'case', subject: 'old', file: path.join(f.root, 'absent.json')});
   const result = f.run(); assert.equal(result.exit, 2);
   assert.equal(result.artifacts[0].status, 'not-supplied');
   assert(result.issues.some(i => i.code === 'IO_UNAVAILABLE'));
@@ -34,7 +37,7 @@ test('symlinks and directories are refused; no source bytes or modes change', as
   const symbolic = path.join(f.root, 'linked.json'); fs.symlinkSync(selected.item.file, symbolic);
   const directory = path.join(f.root, 'directory.json'); fs.mkdirSync(directory);
   const linkedDirectory = path.join(f.root, 'linked-directory'); fs.symlinkSync(f.root, linkedDirectory);
-  for (const file of [symbolic, directory, linkedDirectory + '/item-0.json']) {
+  for (const file of [symbolic, directory, path.join(linkedDirectory, 'item-0.json')]) {
     f.inputs[0].file = file; assert.equal(f.run().exit, 1);
   }
   f.inputs[0].file = originalFile; assert.equal(f.run().exit, 0);
@@ -45,8 +48,8 @@ test('symlinks and directories are refused; no source bytes or modes change', as
 
 test('approving a private directory as a root never makes credential-directory inputs eligible', async () => {
   const f = await fixture(); const privateRoot = path.join(f.root, 'private'); fs.mkdirSync(privateRoot);
-  fs.writeFileSync(privateRoot + '/plain.json', '{"ok":true}');
-  assert.throws(() => f.reader([privateRoot])(privateRoot + '/plain.json'), {code: 'INPUT_KIND_REFUSED'});
+  fs.writeFileSync(path.join(privateRoot, 'plain.json'), '{"ok":true}');
+  assert.throws(() => f.reader([privateRoot])(path.join(privateRoot, 'plain.json')), {code: 'INPUT_KIND_REFUSED'});
 });
 
 test('invalid UTF-8 and corrupt/truncated JSON never echo the parse exception or input fragments', async () => {
@@ -87,10 +90,37 @@ test('bounded inventories and artifacts stop before unbounded reads', async () =
 
 test('roots must be explicit bounded canonical directories; errors never echo supplied paths', async () => {
   const f = await fixture(); f.write();
-  for (const roots of [undefined, [], Array(9).fill(f.root), ['/'], ['/private/tmp'], [f.root + '/absent']]) {
+  for (const roots of [undefined, [], Array(9).fill(f.root), ['/'], ['/private/tmp'],
+    [path.parse(f.root).root], [os.homedir()], [path.dirname(os.homedir())], [os.tmpdir()], [f.root + '/absent']]) {
     const result = f.summarizeEvidence({roots, inventory: f.inventory}); assert.notEqual(result.exit, 0);
     assert.equal(result.artifacts.length, 0);
   }
+});
+
+test('Windows metadata grammar refuses namespace aliases and private payloads without filesystem access', async () => {
+  const {metadataPath} = await import(pathToFileURL(path.join(equipment, 'adoption/evidence/inputs.mjs')).href);
+  const win = path.win32, root = 'C:\\nd-owned';
+  const originals = Object.fromEntries(['openSync', 'readFileSync', 'realpathSync', 'statSync', 'lstatSync']
+    .map(name => [name, fs[name]]));
+  for (const name of Object.keys(originals)) fs[name] = () => assert.fail('Grammar must not access a filesystem');
+  try {
+    assert.doesNotThrow(() => metadataPath(win.join(root, 'view.json'), win));
+    assert.doesNotThrow(() => metadataPath('/private/nd-owned/view.json', path.posix));
+    for (const file of [null, 'relative.json', 'C:relative.json', '\\view.json',
+      '\\\\server\\share\\view.json', '\\\\?\\C:\\view.json', '\\\\.\\C:\\view.json',
+      root + '/view.json', root + '\\a\\..\\view.json', root + '\\a\\.\\view.json',
+      root + '\\view.json:stream', root + '\\view.json.', root + '\\view.json ',
+      root + '\\NUL.json', root + '\\COM1.json', root + '\\LPT9.json', root + '\\PRN.json',
+      root + '\\bad\n.json', root + '\\' + 'x'.repeat(2048) + '.json']) {
+      assert.throws(() => metadataPath(file, win), {code: 'PATH_REFUSED'});
+    }
+    for (const file of ['private\\plain.json', 'cluster\\plain.json', 'credentials.json',
+      'token.json', 'secret.json', 'a.dump.json', 'a.sql.json', 'a.mjs.json', 'provider.jsonl.json', 'stderr.json']) {
+      assert.throws(() => metadataPath(win.join(root, file), win), {code: 'INPUT_KIND_REFUSED'});
+    }
+    assert.throws(() => metadataPath('C:\\private\\view.json', win), {code: 'INPUT_KIND_REFUSED'});
+    assert.throws(() => metadataPath('/private/nd-owned/private/view.json', path.posix), {code: 'INPUT_KIND_REFUSED'});
+  } finally { Object.assign(fs, originals); }
 });
 
 test('inventory control shape, role, group, ID and relationship errors cannot be silently dropped', async () => {
@@ -131,7 +161,7 @@ test('opened descriptor identity and bounded bytes are checked even if a file ch
 
 test('canonical non-macOS namespace uses the same owned descriptor checks without any outside access', async () => {
   const f = await fixture(); const entry = f.add('runtime-result', {ok: true});
-  const virtualRoot = '/i02-owned-test', virtualFile = virtualRoot + '/view.json';
+  const virtualRoot = path.join(path.parse(f.root).root, 'i02-owned-test'), virtualFile = path.join(virtualRoot, 'view.json');
   const translate = file => file === virtualRoot ? f.root : file === virtualFile ? entry.item.file : file;
   const originals = Object.fromEntries(['realpathSync', 'statSync', 'lstatSync', 'openSync'].map(key => [key, fs[key]]));
   fs.realpathSync = file => file === virtualRoot || file === virtualFile ? file : originals.realpathSync(file);

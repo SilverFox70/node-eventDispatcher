@@ -11,6 +11,8 @@ This map is the repository's cross-tool navigation source. No personal home-dire
 | [Modules and contracts](agent-rules/modules-and-contracts.md) | Layer ownership and interface discipline | Source, public API and architecture work |
 | [Readability and structure](agent-rules/readability-and-structure.md) | Cohesive small files, meaningful hierarchy/utilities and selective JSDoc | Planning, implementing or reviewing code |
 | [Verification](agent-rules/verification.md) | Proof strength, coverage, isolated outputs and Realberry-safe verification | Behavioral/tooling changes |
+| [Evidence custody](runbooks/evidence-custody.md) | Persistent preservation lessons, protected ignored coverage/archive roots, pre-run recovery copies and incident response | Before verification, coverage, cleanup or recovery |
+| [Practical retention and cleanup plan](cursor_plans/nodedispatcher-retention-cleanup-plan-20261230.md) | Current file/database candidates, permanent keep set and staged future approval; planning only | Reducing redundant NodeDispatcher fixtures while preserving history |
 | [Architecture index](architecture/README.md) | Current vs target map and topic routing | Architecture context |
 | [Runnable demos](../examples/README.md) | Offline map/filter and asynchronous branch/merge checkout examples | Trying or demonstrating the delivered runtime |
 | [Reliability/load benchmark](../benchmark/README.md) | S15 real-runtime load shapes, settings, observations and focused reliability commands | Measuring load or extending composed-flow/resource proofs |

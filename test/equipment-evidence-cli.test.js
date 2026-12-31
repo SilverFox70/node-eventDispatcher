@@ -32,7 +32,7 @@ test('CLI usage errors refuse output paths/collisions without modifying sources'
     assert.equal(JSON.parse(result.stdout).issues[0].code, 'USAGE_INVALID');
   }
   assert.deepEqual(fs.readFileSync(f.inventory), bytes);
-  const missing = run(f, ['--root', f.root, f.root + '/absent.json', '--json']);
+  const missing = run(f, ['--root', f.root, path.join(f.root, 'absent.json'), '--json']);
   assert.equal(missing.status, 2); assert.equal(JSON.parse(missing.stdout).exit, 2);
   assert(run(f, []).stdout.includes('USAGE_INVALID -'));
 });

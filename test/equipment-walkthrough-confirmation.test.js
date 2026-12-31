@@ -5,6 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {pathToFileURL} = require('node:url');
 const {equipment} = require('./equipment-paths.cjs');
+const {walkthroughCode} = require('./equipment-walkthrough-fixtures.cjs');
 const helper = import(pathToFileURL(path.join(equipment, 'adoption/walkthrough-confirmation.mjs')).href);
 
 function fixture({businessRevision = 2, currentRevision = 2, disposition = 'confirmed'} = {}) {
@@ -59,7 +60,8 @@ for (const [name, settings] of [['automatic', {}], ['older', {currentRevision: 3
     assert.deepEqual(f.read('intent').unavailableOutputFields, []);
     assert.equal(f.calls(), 1);
     for (const suffix of ['before', 'intent', 'result', 'after']) {
-      assert.equal(fs.statSync(f.file(suffix)).mode & 0o777, 0o600);
+      assert.equal(fs.statSync(f.file(suffix)).mode & 0o600, 0o600);
+      if (process.platform !== 'win32') assert.equal(fs.statSync(f.file(suffix)).mode & 0o777, 0o600);
       assert(!fs.readFileSync(f.file(suffix), 'utf8').includes('DO_NOT_CAPTURE'));
     }
   });
@@ -144,8 +146,7 @@ test('missing observation and output metadata stays explicitly unavailable', asy
 test('copied automatic section stops before confirmation if completed-observation storage fails', async () => {
   const f = fixture(), {retainConfirmation} = await helper;
   const {writeJson} = await import(pathToFileURL(path.join(equipment, 'adoption/walkthrough-preflight.mjs')).href);
-  const script = fs.readFileSync(path.join(equipment, 'adoption/WALKTHROUGH.md'), 'utf8')
-    .split('```js\n')[1].split('\n```')[0];
+  const script = walkthroughCode(fs.readFileSync(path.join(equipment, 'adoption/WALKTHROUGH.md'), 'utf8'));
   const section = script.slice(script.indexOf('  const output=await finish'), script.indexOf('  const q=ordered.inputs'));
   const file = path.join(f.options.evidence, 'execution-completed-unconfirmed.json');
   fs.writeFileSync(file, 'preserved-existing-evidence', {flag: 'wx'});
@@ -158,4 +159,21 @@ test('copied automatic section stops before confirmation if completed-observatio
     () => retainConfirmation(f.options)), {code: 'EEXIST'});
   assert.equal(f.calls(), 0);
   assert.equal(fs.readFileSync(file, 'utf8'), 'preserved-existing-evidence');
+});
+
+test('evidence writes request exclusive owner-only access, flush and close, and refuse collisions', async () => {
+  const f = fixture();
+  const {writeJson} = await import(pathToFileURL(path.join(equipment, 'adoption/walkthrough-preflight.mjs')).href);
+  const calls = [], originals = {openSync: fs.openSync, fsyncSync: fs.fsyncSync, closeSync: fs.closeSync};
+  for (const [name, original] of Object.entries(originals)) fs[name] = (...args) => {
+    calls.push({name, args}); return original(...args);
+  };
+  try { writeJson(f.file('private'), {recorded: true}); }
+  finally { Object.assign(fs, originals); }
+  assert.deepEqual(calls[0], {name: 'openSync', args: [f.file('private'), 'wx', 0o600]});
+  assert.equal(calls[1].name, 'fsyncSync'); assert.equal(calls[2].name, 'closeSync');
+  assert.equal(calls[1].args[0], calls[2].args[0]);
+  const before = fs.readFileSync(f.file('private'));
+  assert.throws(() => writeJson(f.file('private'), {replacement: true}), {code: 'EEXIST'});
+  assert.deepEqual(fs.readFileSync(f.file('private')), before);
 });

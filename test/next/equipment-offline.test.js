@@ -32,7 +32,7 @@ test('offline suites cover the actual copied Next sources; unchanged gate still 
   const {copyCaptures} = await import('../../scripts/next/capture-files.mjs');
   const attempt = await runEquipmentOfflineTests(repository, f.app, f.evidence);
   assert.equal(JSON.parse(fs.readFileSync(path.join(attempt, 'result.json'))).code, 0);
-  assert.match(fs.readFileSync(path.join(attempt, 'tests.log'), 'utf8'), /(?:pass 75|# pass 75)/);
+  assert.match(fs.readFileSync(path.join(attempt, 'tests.log'), 'utf8'), /(?:pass 78|# pass 78)/);
   await measureFixture(f.app, f.evidence);
   const reportFile = path.join(f.evidence, 'fixture-coverage.json'), positive = fs.readFileSync(reportFile);
   const report = JSON.parse(positive);

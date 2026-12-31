@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 export const limits = Object.freeze({roots: 8, inputs: 128, links: 64,
   inventoryBytes: 64 * 1024, fileBytes: 512 * 1024, totalBytes: 8 * 1024 * 1024});
@@ -12,9 +13,25 @@ export const object = value => value !== null && typeof value === 'object' && !A
 export const identifier = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value);
 export const hasControl = value => /\p{Cc}/u.test(value);
 
-function absolute(file) {
-  if (typeof file !== 'string' || file.length > 2048 || !path.isAbsolute(file) ||
-      file.split(path.sep).includes('..') || path.normalize(file) !== file || hasControl(file)) refuse('PATH_REFUSED');
+function absolute(file, syntax = path) {
+  if (typeof file !== 'string' || file.length > 2048 || !syntax.isAbsolute(file) ||
+      file.split(syntax.sep).includes('..') || syntax.normalize(file) !== file || hasControl(file)) refuse('PATH_REFUSED');
+  const parts = file.slice(syntax.parse(file).root.length).split(syntax.sep);
+  // Only local drive-qualified Windows paths: no UNC/network, device namespace,
+  // alternate data streams or names which Windows silently aliases.
+  if (syntax.sep === '\\' && (!/^[A-Za-z]:\\/.test(file) || parts.some(part =>
+    /[:<>"|?*]|[ .]$/.test(part) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part)))) refuse('PATH_REFUSED');
+  return parts;
+}
+
+/** Native canonical metadata spelling; an optional syntax supports pure grammar checks, never I/O. */
+export function metadataPath(file, syntax = path) {
+  const parts = absolute(file, syntax);
+  // Only the leading POSIX /private prefix is macOS's namespace, not a
+  // credential-directory exemption for Windows or a later private component.
+  const components = parts.slice(syntax.sep === '/' && parts[0] === 'private' ? 1 : 0).join('/');
+  const payloadName = /\.(dump|sql|tar|gz|tgz|mjs|cjs|js|sh|stdout|stderr)(\.|$)|^(stdout|stderr|provider\.jsonl)(\.|$)/i.test(syntax.basename(file));
+  if (/(^|\/)(private|cluster)(\/|$)|credential|token|secret/i.test(components) || payloadName || syntax.extname(file) !== '.json') refuse('INPUT_KIND_REFUSED');
 }
 
 function canonical(file) {
@@ -59,9 +76,11 @@ function json(bytes) {
 export function reader(approvedRoots) {
   if (!Array.isArray(approvedRoots) || !approvedRoots.length || approvedRoots.length > limits.roots) refuse('ROOTS_REFUSED');
   const roots = approvedRoots.map(root => {
+    absolute(root);
+    if (root === path.parse(root).root || [os.homedir(), path.dirname(os.homedir()), os.tmpdir(),
+      '/', '/private', '/private/tmp', '/tmp', '/Users', '/Users/' + process.env.USER, process.env.HOME].includes(root)) refuse('ROOTS_REFUSED');
     canonical(root);
-    if (!fs.statSync(root).isDirectory() || ['/', '/private', '/private/tmp', '/tmp', '/Users',
-      '/Users/' + process.env.USER, process.env.HOME].includes(root)) refuse('ROOTS_REFUSED');
+    if (!fs.statSync(root).isDirectory()) refuse('ROOTS_REFUSED');
     return root;
   });
   let total = 0;
@@ -70,11 +89,7 @@ export function reader(approvedRoots) {
     const root = roots.find(root => file.startsWith(root + path.sep));
     if (!root) refuse('OUTSIDE_ROOT');
     const relative = path.relative(root, file);
-    // macOS's /private prefix is not a credential directory; later private
-    // components remain forbidden even if a caller named one as an input root.
-    const components = file.split('/').slice(file.startsWith('/private/') ? 2 : 1).join('/');
-    const payloadName = /\.(dump|sql|tar|gz|tgz|mjs|cjs|js|sh|stdout|stderr)(\.|$)|^(stdout|stderr|provider\.jsonl)(\.|$)/i.test(path.basename(file));
-    if (/(^|\/)(private|cluster)(\/|$)|credential|token|secret/i.test(components) || payloadName || path.extname(file) !== '.json') refuse('INPUT_KIND_REFUSED');
+    metadataPath(file);
     let current = root;
     for (const segment of relative.split(path.sep)) {
       current = path.join(current, segment);
