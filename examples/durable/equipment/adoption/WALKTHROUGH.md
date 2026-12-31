@@ -6,7 +6,7 @@ Read [shared instructions](starter/INSTRUCTIONS.md) first. Humans follow its bus
 
 Use the repository's pinned Node 26.13.0/npm 11.20.0. A facilitator supplies reviewed **local** core 1.0.0 and durable 1.0.0-next.2 tarballs, a matching consumer package.json/package-lock.json pair referencing those exact tarballs/integrities, and an owned offline npm cache containing their locked dependencies. These packages are unpublished; do not substitute registry versions. Build/pack in an independently owned source copy (`npm run build`, `npm run build:durable`, `npm pack --offline --ignore-scripts --pack-destination <new packs>`, and the same pack command with `--workspace event-driven-design-durable`). Never build in a checkout containing protected coverage. Retain tarballs, package listings, hashes, source/lock identity and original files. Missing cache/package/lock/build is setup failure, not behavior proof; stop rather than fetch, regenerate a lock or upgrade silently. A cache of tarballs alone need not contain metadata for an unlocked npm install; the reviewed lock is a required input.
 
-Place that reviewed manifest/lock pair in a **new consumer directory**, otherwise empty. Set ND_CACHE to the new owned cache's canonical absolute path, then run:
+Place that reviewed manifest/lock pair in a **new consumer directory** containing only those files and any reviewed local tarballs their file references require. No prior node_modules, generated files or earlier session belongs in that directory. Set ND_CACHE to the new owned cache's canonical absolute path, then run:
 
 ```sh
 {
@@ -33,6 +33,14 @@ Stop here unless the user authorized runtime setup, worker execution and local s
 
 The facilitator places an absolute canonical `fixture.json` in ND_SESSION and exports ND_FIXTURE pointing to it. Required receipt fields are format `nodedispatcher-t7-fixture-v1`, id (24 lowercase hex), manifest (its own absolute path), session (ND_SESSION), consumer (current consumer's canonical directory), container (64hex exact ID), name `nd-t7-<id>`, volume (new owned name), dockerEndpoint (local unix:// socket), database (new lowercase identifier), port (actual loopback binding), runtimeAuthorized:true, authorization (the user's actual instruction/reference) and state:ready. Container and volume labels must be `nodedispatcher.t7.owner=<id>` and `nodedispatcher.t7.manifest=<manifest>`. This receipt is an observation of external permission and ownership; an agent must not invent permission by editing it. If the facilitator has not supplied it, hand back the missing prerequisite. Do not guess a database URL.
 
+Runtime authority, tool/OS access and service state are separate prerequisites. The user authorizes owned execution; the participant environment must also permit access to the exact supplied Docker Unix socket. A true receipt flag does not change sandbox permissions, make Docker reachable or prove that a container is running. If socket access is denied, retain the attempt and hand back that infrastructure prerequisite; do not change global permissions, restart Docker or escalate/retry automatically. Any tool-level access grant follows the user's actual authority and the tool's approval controls.
+
+The shipped [preflight module](walkthrough-preflight.mjs) creates a new private `ND_SESSION/preflight-*` directory on each invocation. It flushes `started.json` before Docker access, retains stage receipts, and writes a redacted `result.json` with stage, exit, ownership-check status and `runtimeReached:false`. Docker output/error text and inherited application credentials are not retained. A successful preflight result is a checkpoint before runtime, not the walkthrough's final exit. The ordinary process exit and runtime result/closeout remain separate evidence.
+
+The module exclusively retains runtime-intent before returning. Inside the walkthrough, `runtime-entry.json` is flushed immediately before the first database query; its `runtimeReached:unknown` marks possible access, and `runtime-reached.json` records a returned query. Any entry/intention storage failure prevents that next database action. If there is no safe writable session or evidence storage fails, preserve external stdout/stderr too: a missing result/entry receipt is incomplete evidence, not proof that nothing happened. Failed attempt directories and all runtime guards remain retained.
+
+A failure receipt describes this invocation only. Before any separately authorized retry, the facilitator must establish actual fixture use from the script, captured exit/stderr, stage/intent/entry/reached artifacts and owned resource evidence. A false `runtimeReached` value alone cannot prove a database was never used. Preserve a partial/used/uncertain fixture and provision a new one; do not clear guards, edit authorization flags or rerun merely because a receipt exists. A bootstrap failure before the helper can load still needs separately retained stderr.
+
 The following script verifies the exact receipt/container/volume before opening the database, refuses pre-existing equipment schemas, then explicitly migrates schema13 and seeds synthetic requests/principal. Database setup is outside admission; this is not an end-user authorization system. The installed loopback provider is started with a fresh journal/token, and only actual host/workers execute the graph. It uses two fixed registered scenarios, not scenario procedure text or a new interpreter.
 
 The next command saves the JavaScript block below **verbatim**, using exclusive creation. Run it once from the consumer directory, then run `node "$ND_SESSION/walkthrough.mjs"`. The script refuses reused evidence outputs. Do not rerun after a partial runtime failure in that database: preserve it, diagnose and provision a new fixture. Unknown external outcomes require RECOVERY.md, never a blanket retry.
@@ -47,49 +55,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
-import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
+const {prepareWalkthrough,writeJson}=await import(pathToFileURL(path.join(process.env.ND_PACKAGE,'adoption/walkthrough-preflight.mjs')).href);
+const {retainConfirmation}=await import(pathToFileURL(path.join(process.env.ND_PACKAGE,'adoption/walkthrough-confirmation.mjs')).href);
+const preflight=prepareWalkthrough();
+const {session,example,connectionString,bundle,evidence,save}=preflight;
+console.log('Walkthrough preflight evidence: '+preflight.attemptDirectory);
 const require=createRequire(path.resolve('package.json'));
 const {Pool}=require('pg');
-const session=fs.realpathSync(process.env.ND_SESSION);
-const example=fs.realpathSync(process.env.ND_PACKAGE);
-const manifest=fs.realpathSync(process.env.ND_FIXTURE);
-const m=JSON.parse(fs.readFileSync(manifest));
-assert.equal(m.format,'nodedispatcher-t7-fixture-v1');
-assert.equal(m.manifest,manifest);assert.equal(path.dirname(manifest),session);
-assert.equal(m.session,session);assert.equal(m.consumer,fs.realpathSync('.'));
-assert.equal(m.state,'ready');assert.equal(m.runtimeAuthorized,true);
-assert(typeof m.authorization==='string'&&m.authorization.length>0);
-assert(/^[a-f0-9]{24}$/.test(m.id)&&/^[a-f0-9]{64}$/.test(m.container));
-assert.equal(m.name,'nd-t7-'+m.id);assert(m.dockerEndpoint.startsWith('unix://'));
-assert(/^[a-z][a-z0-9_]{0,62}$/.test(m.database));
-const dockerEnv={PATH:process.env.PATH,HOME:process.env.HOME,DOCKER_HOST:m.dockerEndpoint};
-const inspect=args=>JSON.parse(execFileSync('docker',args,{env:dockerEnv}))[0];
-const owned=info=>{
-  assert.equal(info.Labels['nodedispatcher.t7.owner'],m.id);
-  assert.equal(info.Labels['nodedispatcher.t7.manifest'],manifest);
-};
-const info=inspect(['inspect',m.container]);
-assert.equal(info.Id,m.container);assert.equal(info.Name,'/'+m.name);
-owned({Labels:info.Config.Labels});assert.equal(info.State.Running,true);
-assert(!info.HostConfig.Binds?.length);
-assert.equal(info.Mounts.length,1);assert.equal(info.Mounts[0].Type,'volume');
-assert.equal(info.Mounts[0].Name,m.volume);assert.equal(info.Mounts[0].Destination,'/var/lib/postgresql');
-owned(inspect(['volume','inspect',m.volume]));
-const ports=info.NetworkSettings.Ports['5432/tcp'];
-assert.equal(ports.length,1);assert.equal(ports[0].HostIp,'127.0.0.1');
-assert.equal(Number(ports[0].HostPort),m.port);
-const connectionString='postgresql://postgres@127.0.0.1:'+m.port+'/'+m.database;
-const bundle=path.join(session,'bundle'),evidence=path.join(session,'evidence');
-const writeJson=(file,value)=>{
-  const fd=fs.openSync(file,'wx',0o600);
-  try{fs.writeFileSync(fd,JSON.stringify(value,null,2)+'\n');fs.fsyncSync(fd);}
-  finally{fs.closeSync(fd);}
-};
-const save=(name,value)=>writeJson(path.join(evidence,name+'.json'),value);
-for(const name of ['runtime-intent.json','runtime-result.json','runtime-closeout.json','runtime-failure.json','provider.jsonl','provider-binding.json','runtime-binding.json','review-intent.json','review-acknowledgment.json'])assert(!fs.existsSync(path.join(evidence,name)));
-save('runtime-intent',{manifest,operation:'T7 copied commands',database:m.database});
-fs.writeFileSync(path.join(evidence,'provider.jsonl'),'',{flag:'wx',mode:0o600});
 const load=file=>import(pathToFileURL(path.join(example,file)).href);
 const {installEquipment,openHost}=await load('host/index.mjs');
 const {startProvider}=await load('provider/service.mjs');
@@ -97,6 +70,7 @@ const pool=new Pool({connectionString});let host,provider,failure;
 const active=new Set(),actor={workspaceId:'guide-workspace',actorId:'guide-requester',capabilities:['admit','confirm','view','review','operate']};
 const scope=a=>({workspaceId:actor.workspaceId,runId:a.runId});
 const target=(requestId,a)=>({requestId,runId:a.runId});
+const confirm=(name,a,output)=>retainConfirmation({host,actor,scope:scope(a),requestId:a.requestId,output,name,evidence});
 const until=async read=>{
   const end=Date.now()+45000;
   for(;;){const value=await read();if(value)return value;assert(Date.now()<end,'Observation deadline; preserve fixture and diagnose');await new Promise(r=>setTimeout(r,25));}
@@ -111,7 +85,11 @@ const finish=async a=>{
 };
 const seed=async requestId=>pool.query('INSERT INTO equipment.requests VALUES($1,$2,$3,1,NULL)',[actor.workspaceId,requestId,actor.actorId]);
 try{
-  assert.equal((await pool.query("SELECT count(*) FROM pg_namespace WHERE nspname IN ('equipment','nodeflow_durable')")).rows[0].count,'0','Need a new empty database');
+  fs.writeFileSync(path.join(evidence,'provider.jsonl'),'',{flag:'wx',mode:0o600});
+  preflight.enterRuntime();
+  const emptyDatabase=await pool.query("SELECT count(*) FROM pg_namespace WHERE nspname IN ('equipment','nodeflow_durable')");
+  preflight.runtimeReached();
+  assert.equal(emptyDatabase.rows[0].count,'0','Need a new empty database');
   await installEquipment(connectionString);
   // Private credential custody precedes service startup; never print this file.
   const privateDirectory=path.join(session,'private');fs.mkdirSync(privateDirectory,{mode:0o700});
@@ -131,8 +109,12 @@ try{
   const a=await host.admit(actor,auto.inputs);assert.equal(a.revision,2);
   assert.deepEqual(await host.admit(actor,auto.inputs),a,'Exact admission replay');
   const output=await finish({...a,requestId:auto.inputs.requestId});
-  assert.equal((await host.readView(actor,target(auto.inputs.requestId,a))).request.confirmedRevision,null,'Execution is not confirmation');
-  assert.equal((await host.confirmResult(actor,scope(a),output.packetId)).disposition,'confirmed');
+  const completed=await host.readView(actor,target(auto.inputs.requestId,a));
+  save('execution-completed-unconfirmed',{source:'host.readView',request:completed.request,execution:completed.execution,resultPacketId:output.packetId});
+  assert.equal(completed.execution.status,'completed');
+  assert.equal(completed.request.confirmedRevision,null,'Execution is not confirmation');
+  const automaticConfirmation=await confirm('automatic',{...a,requestId:auto.inputs.requestId},output);
+  assert.equal(automaticConfirmation.response.disposition,'confirmed');
   const q=ordered.inputs;await seed(q.requestId);
   const base={requestId:q.requestId,sku:'starter-kit',zone:q.zone};
   const older=await host.admit(actor,{...base,jobId:q.jobIds[0],expectedRevision:q.expectedRevision,units:q.firstUnits});
@@ -155,9 +137,9 @@ try{
   assert.deepEqual(await host.commandStatus(actor,oldTarget,command.commandKey),receipt);
   assert.deepEqual(await host.command(actor,oldTarget,command),receipt,'Exact command replay');
   const oldOutput=await finish({...older,requestId:q.requestId});
-  assert.equal((await host.confirmResult(actor,scope(older),oldOutput.packetId)).disposition,'obsolete','Never advance a newer marker');
+  assert.equal((await confirm('older',{...older,requestId:q.requestId},oldOutput)).response.disposition,'obsolete','Never advance a newer marker');
   const newOutput=await finish({...newer,requestId:q.requestId});
-  assert.equal((await host.confirmResult(actor,scope(newer),newOutput.packetId)).disposition,'confirmed');
+  assert.equal((await confirm('newest',{...newer,requestId:q.requestId},newOutput)).response.disposition,'confirmed');
   const events=provider.observations(),requests=events.filter(e=>e.kind==='request'),effects=events.filter(e=>e.kind==='effect');
   assert.equal(requests.length,3);assert.equal(effects.length,3,'No replay/extra/unlisted effects');
   for(const [id,revisions,marker]of [[auto.inputs.requestId,[2],2],[q.requestId,[2,3],3]]){
@@ -184,5 +166,15 @@ console.log('T7 walkthrough passed: automatic2; reviewed order2,3; 3 requests/3 
 Expected: automatic request confirms revision 2; older reviewed revision 2 cannot send before approval, newer 3 is blocked, then effects occur 2→3 and only 3 becomes the current confirmation. Admission/command replay causes no extra send. Saved graph/node origin matches. Before first admission, provider-binding.json records origin/journal/private credential reference and runtime-binding.json records the exact pin/index/bundle relationship. The private credential file is0600 inside a0700 directory; retain it privately with the fixture, never copy its token to reports. Do not automatically rotate credentials or change origin to resume old work. Opening a new host from retained inputs can validate the binding without starting workers or invoking the provider; restarting/rebinding an actual provider needs separate authorized ownership checks.
 
 review-intent.json is written exclusively and flushed **before** host.command; inability to retain it prevents invocation. Acknowledgment is a separate immutable file, while review-command.json remains the later success summary. After a lost reply, use the retained intent for commandStatus/exact replay under existing authorization; never rerun the entire walkthrough in a used database. The script stops owned workers/provider/pool, **not** PostgreSQL. These assertions cover the named walkthrough, not every forbidden-effect/fault condition of T8.
+
+### Inspect execution and confirmation separately
+
+`execution-completed-unconfirmed.json` saves the existing automatic run's marker observation before confirmation: execution is completed while confirmedRevision is null. It includes the actual resultPacketId and the view's own request/execution read identities. This is a saved observation, not an atomic transaction with later reads.
+
+For each of `automatic`, `older` and `newest`, the shipped [confirmation evidence helper](walkthrough-confirmation.mjs) exclusively writes `confirmation-<name>-before.json`, `-intent.json`, `-result.json` and `-after.json`. Before/after contain selected `host.readView` fields and independently labeled readAt/readVersion/domainReadVersion. Intent retains the actor reference, exact scope/target/output packet and output business revision. Result retains the actual `confirmResult` response: runId, resultPacketId, requestId, revision and disposition. After is a separate application-marker observation. Missing metadata is null with an explicit unavailable-field list; a known null marker is not a missing field.
+
+The automatic result is confirmed; the older reviewed result is obsolete because business revision3 is already current, so it must not advance the marker; newest revision3 is confirmed. These demonstration files do not add a native command receipt/key or change confirmation semantics. The review command's expectedRevision is a different revision from output business revision or an operation's revision. Provider success, completed execution, returned confirmation disposition and observed application marker remain distinct evidence.
+
+Failed before/intent storage prevents that confirmation call. A call or post-call result-storage failure records `confirmation-<name>-failure.json` with acknowledgment unknown; retained intent is not proof of success or failure. A failed after-read/write retains any saved result but lacks a complete later observation. If even failure storage fails, preserve prior files and external stderr. Stop without automatically confirming again or rerunning a used walkthrough. Old sessions lack these standalone artifacts; do not reconstruct them from past assertions. The [offline evidence formatter](EVIDENCE.md) presents explicitly selected nonsecret copies of these files without runtime access. Recovery authority and exact binding requirements remain in [RECOVERY.md](RECOVERY.md).
 
 Return custody to the facilitator: back up all new fixture databases with native custom pg_dump, verify hashes and pg_restore --list, then stop only the exact owned container. Retain volume/databases/manifests/dumps and all source/packages/logs. Do not delete anything. A second human/agent walkthrough needs a new session/receipt/database, not a rerun against this state. Historical 129-report/114-trace/one-hook-capture losses remain unresolved; fresh results do not erase them.

@@ -8,6 +8,7 @@ import { measureFixture } from './next/coverage.mjs';
 import { copyCaptures } from './next/capture-files.mjs';
 import { startServer } from './next/server.mjs';
 import { demoOptions } from './next/demo-options.mjs';
+import { runEquipmentOfflineTests } from './next/equipment-offline.mjs';
 const demo = demoOptions(process.argv.slice(2));
 if (!demo.serve && !process.env.FBP_POSTGRES_TEST_URL) throw Error('Set FBP_POSTGRES_TEST_URL to a disposable PostgreSQL server for the packaged consumer tests.');
 
@@ -119,12 +120,13 @@ try {
       assert.equal(probe.code, 0, probe.output || `Chromium launch stopped with ${probe.signal}`);
     }
     cpSync(join(root, 'examples/content-review'), join(app, 'lib/s24f'), { recursive: true });
-    const tests = ['consumer', 'inspector', 'inspector-state', 'coverage-signal', 'execution', 'demo-address', 'http', 'diagnostics', 'diagnostic-state', 'diagnostic-api', 'editor', 'content-review', 'content-comparison', 'durable-progress', 'equipment', 'equipment-coverage'].map(name => join(root, `test/next/${name}.test.js`));
+    const tests = ['consumer', 'inspector', 'inspector-state', 'coverage-signal', 'execution', 'demo-address', 'http', 'diagnostics', 'diagnostic-state', 'diagnostic-api', 'editor', 'content-review', 'content-comparison', 'durable-progress', 'equipment', 'equipment-coverage', 'equipment-offline'].map(name => join(root, `test/next/${name}.test.js`));
     const tested = await command(process.execPath, ['--test', '--test-reporter=tap', '--test-concurrency=1', ...tests], {
       cwd: root, env: { FBP_NEXT_APP: app, FBP_NEXT_EVIDENCE: evidence, NODE_V8_COVERAGE: join(evidence, 'v8-test'), ...browserEnv },
       log: join(evidence, 'consumer-tests.log'), timeoutMs:900000,
     });
     console.log(tested.output); assert.equal(tested.code, 0, 'Next consumer tests failed; see evidence.');
+    await runEquipmentOfflineTests(root, app, evidence);
     await measureFixture(app, evidence);
     if(process.env.FBP_T6_NEXT_RECEIPT)writeFileSync(process.env.FBP_T6_NEXT_RECEIPT,JSON.stringify({app,evidence,testsPassed:true,coveragePassed:true})+'\n',{flag:'wx'});
     const equipmentCanary = join(app, 'lib/equipment-source/adoption/unexecuted-canary.mjs');
