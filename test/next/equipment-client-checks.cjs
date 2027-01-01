@@ -12,6 +12,11 @@ module.exports=async function equipmentClientChecks(){
   scheduler.replace(async()=>{events.push('background-poll');},false);
   assert.deepEqual(events,['first']);release();await new Promise(resolve=>globalThis.setTimeout(resolve,0));
   assert.deepEqual(events,['first','latest']);assert.equal(max,1);scheduler.close();scheduler.replace(async()=>{assert.fail('closed scheduler started a read');});
+  const {equipmentMeasurements}=await import(pathToFileURL(join(base,'equipment-measurements.js')));
+  const original=Object.freeze({review:Object.freeze({width:100,height:80})});
+  for(const changes of [[],[{id:'review',type:'select',selected:true}],[{id:'review',type:'dimensions'}],[{id:'review',type:'dimensions',dimensions:{width:100,height:80}}]])assert.equal(equipmentMeasurements(original,changes),original);
+  const measured=equipmentMeasurements(original,[{id:'policy',type:'dimensions',dimensions:{width:120,height:90}},{id:'review',type:'dimensions',dimensions:{width:110,height:80}},{id:'review',type:'dimensions',dimensions:{width:110,height:85}}]);
+  assert.deepEqual(measured,{review:{width:110,height:85},policy:{width:120,height:90}});assert.deepEqual(original,{review:{width:100,height:80}});
   const memory=await import(pathToFileURL(join(base,'equipment-command-memory.js'))),types=await import(pathToFileURL(join(base,'equipment-types.js')));
   const saved=new Map(),storage={getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)};
   const command={kind:'cancel',commandKey:'one',lifecycleRevision:'a'.repeat(64)};
