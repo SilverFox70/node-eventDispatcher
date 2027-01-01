@@ -85,3 +85,5 @@
 .equipment-home input,.equipment-home select { max-width:100%; min-width:0; box-sizing:border-box; }
 
 .equipment-panes > section { max-height: min(70vh,720px); overflow:auto; scroll-margin-top:16px; }
+
+.equipment-inspector button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; border-width: 2px; }

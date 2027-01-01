@@ -6,6 +6,8 @@ Start with [shared instructions](adoption/starter/INSTRUCTIONS.md). Humans can r
 
 The [actual graph](adoption/starter/graph.json), [node/source map](graph/README.md) and [initial layout](graph/layout.json) describe the same saved graph. The Next fixture's `/equipment` page displays saved execution and server-authorized actions; it is not a graph editor. Next-specific setup is in `docs/nextjs.md` in a source checkout; that repository guide is not included in the tarball. The packaged walkthrough uses the installed host directly.
 
+In the saved equipment viewer, choose a node in the text list or graph to see the same selection in the graph and details. Press Enter or Space on a focused graph card to select it. **Show selected node** brings that card into the canvas without changing the saved layout; ordinary refreshes leave your view in place. Escape or **Close node details** clears selection and returns focus. Unobserved nodes still say **Not loaded**. Reveal is disabled until the selected card is available in a matching graph.
+
 Core is `event-driven-design` 1.0.0; this local durable candidate is `event-driven-design-durable` 1.0.0-next.2 / schema13. It is unpublished. Use reviewed local tarballs, not assumptions about registry 1.0.0. Native external execution supports one external node/delivery in a bounded acyclic graph, without compensation or shared-stock reservation.
 
 Resource order is declared in identities.json and enforced across matching graphs/runs. The graph cannot establish adapter honesty, business identity correctness or provider evidence guarantees; those remain adopter responsibilities. Unrelated requests are independent, not globally ordered.

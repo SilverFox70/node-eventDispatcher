@@ -14,6 +14,9 @@ async function exerciseEquipmentBrowser(f,admitted,wait){
     await page.getByText('Host-issued session active.',{exact:false}).waitFor();
     await page.getByLabel('Request ID',{exact:true}).fill('t6-browser');await page.getByLabel('Saved run ID').fill(admitted.runId);assert.equal((await page.request.get(b.server.url+'/api/equipment/session')).status(),200,'cookie must reach the session status route');const reading=page.waitForResponse(response=>response.url()===endpoint&&response.request().method()==='GET');await page.getByRole('button',{name:'Open saved run',exact:true}).click();const initialRead=await reading.catch(error=>{assert.fail('Client errors: '+JSON.stringify(clientErrors)+'; '+String(error));});assert.equal(initialRead.status(),200,initialRead.status()===200?'':await initialRead.text());
     await page.getByRole('heading',{name:'t6-browser · review',exact:true}).waitFor();
+    await require('./equipment-selection.cjs')(page);
+    const savedSelection=await (await page.request.get(endpoint)).json();
+    await require('./equipment-selection-lifecycle.cjs')(page,endpoint,savedSelection);
     const node=page.getByRole('button',{name:'review: Durable wait',exact:true});await node.focus();await node.press('Enter');
     await page.getByText('Independent node observation:',{exact:false}).waitFor();
     assert.equal(await page.getByRole('heading',{name:'Node details · review',exact:true}).evaluate(e=>e===globalThis.document.activeElement),true);

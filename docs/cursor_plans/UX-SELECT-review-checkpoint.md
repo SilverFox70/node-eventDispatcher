@@ -1,0 +1,36 @@
+# UX-SELECT review and local checkpoint
+
+December 31, 2026. The user approved UX-SELECT, then authorized reviewing its local changes and retained evidence, fixing concrete gaps, and creating a local checkpoint if verification passes. Push, package publication and Realberry access remain prohibited. The parent baseline is merged PR78 at `474aad39990e63efa939e6fcf93a34c09cd10032`; no new merge is claimed.
+
+## Reviewed scope
+
+The saved equipment viewer now shares one selected-node identity across graph, both text lists and details. Cards have a non-colour-only selected cue; text buttons expose pressed state. Pointer, Enter and Space selection retain the existing detail-read and focus behavior. Explicit **Show selected node** waits for a matching measured card, adjusts only the viewport at zero animation duration, and announces completion. Selection and normal polling do not recenter or steal focus. A private size reducer retains measured card dimensions across controlled rerenders without editing saved positions or topology. Request/revision/job/run/origin changes, missing or mismatched topology and authorization withdrawal clear stale selection and independent details.
+
+This follows VA05 in the [visual audit](nodedispatcher-durable-demo-visual-audit.md). No public API, new selection framework, runtime/schema/order/provider contract or command authority changed. The owning code remains [EquipmentInspector](../../packages/editor/src/durable/equipment.tsx), [EquipmentCanvas](../../packages/editor/src/durable/equipment-canvas.tsx), the [existing read hook](../../packages/editor/src/durable/use-equipment.ts), and a thirteen-line [measurement reducer](../../packages/editor/src/durable/equipment-measurements.ts). The [equipment README](../../examples/durable/equipment/README.md) explains the shared human/agent interaction.
+
+## Review result and fix
+
+No additional production-code defect was found within this bounded review. One repeatability gap was fixed: view-identity, topology and authorization selection-clearing cases previously lived only in retained local scaffolding. They are now in [equipment-selection-lifecycle.cjs](../../test/next/equipment-selection-lifecycle.cjs), invoked by the existing equipment browser scenario, alongside [normal selection/reveal assertions](../../test/next/equipment-selection.cjs).
+
+The added helper uses explicitly labelled client-response faults, unique observed read versions and a held parent response after node denial. It asserts clearing before and after authorized restoration, preventing a fast parent read from masking stale selection. It covers request/admitted-revision/job/run/origin changes, unavailable/mismatched/removed topology, root and detail 401/403/404, no command requests and snapshot immutability. Routes/listeners are removed in finally and the actual authorized host observation is restored before subsequent scenario assertions. The persisted host run is never modified. This does not establish that a valid host emits the injected inconsistent snapshots.
+
+A separate disposable mutant removed the identity-clear operation. The new helper failed at its intended assertion, `saved view change must clear the selected heading: 0 !== 1`; unchanged production code passed. The first negative attempt had a screenshot timeout that hid its original assertion; it remains retained and is not counted as a successful red. The bounded retry used optional captures and unconditional owned-resource closeout and produced the intended failure. No mutant source entered the checkout.
+
+## Verification and limits
+
+- Fresh independent production-browser fixture: normal pointer/list/keyboard selection and the new lifecycle helper passed, with GET-only scenario traffic and no client errors. No database, provider, worker, Docker resource or external service was used.
+- Prior core/editor/production Next builds and scoped coverage remain applicable: the four production modules, configuration/lock inputs, captures and source maps match retained proof byte-for-byte. Actual retained captures were remapped again into fresh outputs; statement/line coverage is 100% for all four modules. Branch coverage is inspector95.08%, canvas100%, read hook95.55%, measurement reducer100%, against unchanged95% gates. The reducer's compiled-module/scheduler/memory/receipt checks remain valid for identical bytes. No historical missing captures are substituted.
+- Scoped test lint passed. Checkpoint preparation validates both the working-tree guidance and an exact staged-tree export using the unchanged active-link checker. It also checks whitespace, explicit staging scope and source hashes before committing.
+- Full packaged Next/PostgreSQL, Windows and hosted CI were not rerun; there is no new human-usability or backend ordering/recovery claim. The new browser helper is wired into the existing full suite for subsequent CI.
+
+## Checkpoint boundary
+
+The selected checkpoint contains the nine reviewed implementation/test/usage paths, the new lifecycle helper and this self-contained review record. Earlier local roadmap/discovery edits, the original proposal/execution notes and unrelated untracked files remain unstaged. This record uses only committed or included local link targets, avoiding a dependency on excluded planning documents. No reset, stash, cleanup, hook bypass or forced Git operation is required. The local branch/commit and exact staged-tree verification are recorded in the private receipt; an unpushed commit is not a GitHub source URL or merge SHA.
+
+## Evidence and unresolved custody
+
+The [custody procedure](../runbooks/evidence-custody.md) governs verification. Primary coverage/, ignored .local-evidence/, the four sealed archives, 2919 evidence and verification history remain protected. A new filesystem inventory enumerates existing regular files with streamed SHA256/mode/size and records symlinks without following targets; only the newly reserved review receipt excludes itself. Verification outputs are fresh and outside the primary checkout; earlier captures, manifests, attempts and before copies remain untouched. Preservation comparison uses that same original manifest. A current-state receipt is not a replacement historical baseline or off-device backup.
+
+All six historical losses remain unresolved:129 overwritten reports;114 cleared raw traces;one separate unsealed capture;the unavailable original T0 protected-before map;never-recorded original T7 startup metadata;and21 T8 database states dropped before native backup. Original EU1/I01/I03 metadata integration remains unverified. The earlier primary-coverage inventory omission remains disclosed. Passing checks and a local checkpoint neither recover those originals nor waive custody acceptance. UX-ACCEPTANCE stays custody-Blocked; PRODUCT-USABILITY stays In progress.
+
+Persistent local review receipt: `/Users/william.brinkert/Desktop/projects/node-eventDispatcher/.local-evidence/UX-SELECT-review-567a648594/REPORT.md`. Original implementation proof remains at `.local-evidence/UX-SELECT-94404efee5/REPORT.md`. Both are same-machine storage. No evidence/archive/database cleanup, push, package publication or Realberry access is authorized by this checkpoint.

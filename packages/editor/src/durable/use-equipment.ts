@@ -5,6 +5,7 @@ import { EquipmentReadScheduler } from './equipment-scheduler.js';
 import { matchesEquipmentReceipt } from './equipment-types.js';
 import type { EquipmentView,EquipmentNodeDetail,EquipmentCommand,EquipmentCommandReceipt } from './equipment-types.js';
 const sameOrigin=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+const selectionIdentity=(view:EquipmentView)=>[view.request.requestId,view.request.admittedRevision,view.execution.jobId,view.execution.runId,view.execution.origin];
 export function useEquipment(endpoint:string,csrf:string) {
   const [view,setView]=useState<EquipmentView>(),[detail,setDetail]=useState<EquipmentNodeDetail>(),[node,setNode]=useState<string>(),[cursor,setCursor]=useState<string>();
   const [connection,setConnection]=useState<'connecting'|'live'|'disconnected'>('connecting'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
@@ -30,11 +31,14 @@ export function useEquipment(endpoint:string,csrf:string) {
         try {
           const url=endpoint+(cursor?'?after='+encodeURIComponent(cursor):'');
           const response=await fetch(url,{signal,cache:'no-store'});
-          if([401,403,404].includes(response.status)){current.current=undefined;setView(undefined);setDetail(undefined);epoch.current++;throw Error('NOT_FOUND');}
+          if([401,403,404].includes(response.status)){current.current=undefined;setView(undefined);setDetail(undefined);selected.current=undefined;setNode(undefined);epoch.current++;throw Error('NOT_FOUND');}
           if(!response.ok)throw Error('Read unavailable');
           const next=await response.json() as EquipmentView;
           if(disposed||signal.aborted||captured!==epoch.current)return;
-          if(current.current&&!sameOrigin(current.current.execution.origin,next.execution.origin)){epoch.current++;setDetail(undefined);}
+          if(current.current&&!sameOrigin(selectionIdentity(current.current),selectionIdentity(next))||
+            selected.current&&(next.topology.status!=='matched'||!next.topology.graph?.nodes.some(node=>node.id===selected.current))){
+            epoch.current++;selected.current=undefined;setNode(undefined);setDetail(undefined);
+          }
           if(failures){epoch.current++;setCursor(undefined);setDetail(undefined);}
           failures=0;current.current=next;setView(next);setLastSuccessfulReadAt(new Date().toISOString());setConnection('live');
         } catch {
@@ -55,7 +59,7 @@ export function useEquipment(endpoint:string,csrf:string) {
     reader.current?.replace(async signal=>{
       try {
         const response=await fetch(endpoint+'/nodes/'+encodeURIComponent(nodeId),{signal,cache:'no-store'});
-        if([401,403,404].includes(response.status)){if(selection===epoch.current){setDetail(undefined);current.current=undefined;setView(undefined);setConnection('disconnected');}return;}
+        if([401,403,404].includes(response.status)){if(selection===epoch.current){setDetail(undefined);selected.current=undefined;setNode(undefined);current.current=undefined;setView(undefined);setConnection('disconnected');}return;}
         if(!response.ok)throw Error('Node unavailable');
         const next=await response.json() as EquipmentNodeDetail;
         if(signal.aborted||selection!==epoch.current||selected.current!==nodeId)return;
